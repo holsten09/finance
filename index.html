@@ -28,7 +28,7 @@ input,select{font:inherit;color:inherit}
 .sticky{position:sticky;top:0;z-index:5;background:var(--bg)}
 .top{display:flex;align-items:center;gap:6px;padding:calc(env(safe-area-inset-top) + 10px) 12px 6px}
 .tabs{pointer-events:auto;display:flex;background:#d9dedb;border-radius:14px;padding:3px;width:calc(100% - 24px);max-width:496px}
-.tabs button{flex:1;height:48px;border-radius:10px;font-weight:600;color:var(--muted);font-size:15px}
+.tabs button{flex:1;height:52px;border-radius:11px;font-weight:600;color:var(--muted);font-size:16px}
 .tabs button.sel{background:#fff;color:var(--text);box-shadow:0 1px 2px #00000014}
 .demo-bar{display:flex;align-items:center;gap:10px;margin:0 12px 10px;padding:9px 12px;border-radius:12px;background:#fff4d1;color:#6b5200;font-size:14px}
 .demo-bar span{flex:1}
@@ -43,10 +43,10 @@ input,select{font:inherit;color:inherit}
 .period-nav button:active{background:#0000000d}
 #periodLabel{font-weight:600;font-size:17px}
 
-main{padding:4px 12px calc(300px + env(safe-area-inset-bottom))}
+main{padding:4px 12px calc(340px + env(safe-area-inset-bottom))}
 
 /* кольцо с иконками, как в Monefy */
-.ring-grid{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:clamp(74px,calc((100dvh - 405px - env(safe-area-inset-bottom)) / 5),110px);align-items:center;justify-items:center;margin:4px 0 12px}
+.ring-grid{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:clamp(70px,calc((100dvh - 450px - env(safe-area-inset-bottom)) / 5),108px);align-items:center;justify-items:center;margin:4px 0 12px}
 .ring-donut{grid-row:2/5;grid-column:2/4;width:100%;height:100%;display:grid;place-items:center}
 .ring-donut .donut-wrap{width:min(100%,260px);height:auto;aspect-ratio:1;margin:0}
 .ring-donut .donut{width:100%;height:100%}
@@ -128,16 +128,16 @@ main{padding:4px 12px calc(300px + env(safe-area-inset-bottom))}
 .more{display:block;margin:6px auto 0;color:var(--accent);font-weight:600;padding:10px}
 
 /* fab */
-.bottom{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;flex-direction:column;align-items:center;gap:14px;
-  padding:12px 0 calc(26px + env(safe-area-inset-bottom));background:linear-gradient(to top,var(--bg) 80%,#e8ebe900);pointer-events:none}
-.balance-bar{pointer-events:auto;min-width:300px;height:58px;padding:0 26px;border-radius:14px;background:#8cc59e;color:#fff;font-size:21px;font-weight:600;box-shadow:0 2px 6px #0000001f}
+.bottom{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;flex-direction:column;align-items:center;gap:16px;
+  padding:12px 0 calc(30px + env(safe-area-inset-bottom));background:linear-gradient(to top,var(--bg) 80%,#e8ebe900);pointer-events:none}
+.balance-bar{pointer-events:auto;min-width:300px;height:60px;padding:0 26px;border-radius:14px;background:#8cc59e;color:#fff;font-size:21px;font-weight:600;box-shadow:0 2px 6px #0000001f}
 .balance-bar.neg{background:#d98a7c}
-.fab-row{display:grid;grid-template-columns:repeat(2,84px);column-gap:120px;justify-content:center}
-.fab{pointer-events:auto;position:relative;width:84px;height:84px;border-radius:50%;background:#fff;box-shadow:0 3px 10px #0000001a}
-.fab i{position:absolute;left:50%;top:50%;width:34px;height:5px;border-radius:2px;background:currentColor;transform:translate(-50%,-50%)}
+.fab-row{display:grid;grid-template-columns:repeat(2,108px);column-gap:96px;justify-content:center}
+.fab{pointer-events:auto;position:relative;width:108px;height:108px;border-radius:50%;background:#fff;box-shadow:0 3px 10px #0000001a}
+.fab i{position:absolute;left:50%;top:50%;width:40px;height:6px;border-radius:2px;background:currentColor;transform:translate(-50%,-50%)}
 .fab i + i{transform:translate(-50%,-50%) rotate(90deg)}
-.fab.minus{border:4px solid #e48b7b;color:var(--exp)}
-.fab.plus{border:4px solid #7fc39c;color:var(--inc)}
+.fab.minus{border:5px solid #e48b7b;color:var(--exp)}
+.fab.plus{border:5px solid #7fc39c;color:var(--inc)}
 .fab:active{transform:scale(.95)}
 
 /* sheets */
@@ -222,7 +222,7 @@ main{padding:4px 12px calc(300px + env(safe-area-inset-bottom))}
 .stat span:first-child{color:var(--muted)}
 .btn-col{display:grid;gap:8px;margin-top:12px}
 
-#toast{position:fixed;left:50%;bottom:calc(300px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);opacity:0;background:#1e2326;color:#fff;padding:10px 18px;border-radius:999px;font-size:15px;z-index:50;transition:.2s;pointer-events:none;white-space:nowrap}
+#toast{position:fixed;left:50%;bottom:calc(340px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);opacity:0;background:#1e2326;color:#fff;padding:10px 18px;border-radius:999px;font-size:15px;z-index:50;transition:.2s;pointer-events:none;white-space:nowrap}
 #toast.show{opacity:1;transform:translateX(-50%)}
 .demo-flag{font-size:12px;background:#fff1c2;color:#7a5a00;padding:3px 8px;border-radius:6px;font-weight:600}
 </style>
@@ -262,7 +262,7 @@ main{padding:4px 12px calc(300px + env(safe-area-inset-bottom))}
 <script>
 'use strict';
 const DEMO = false;              // демо-режим: примерные данные, ничего не сохраняется
-const APP_VERSION = '7.0';
+const APP_VERSION = '8.0';
 const STORE_KEY = 'finance-state-v1';
 
 /* ---------------- утилиты ---------------- */
