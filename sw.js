@@ -1,6 +1,6 @@
 // Офлайн-работа: приложение хранится в памяти телефона и открывается без интернета.
 // При обновлении приложения меняется номер версии ниже.
-const CACHE = 'finance-v5.0';
+const CACHE = 'finance-v6.0';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
