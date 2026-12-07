@@ -253,7 +253,7 @@ main{padding:4px 12px calc(190px + env(safe-area-inset-bottom))}
 <script>
 'use strict';
 const DEMO = false;              // демо-режим: примерные данные, ничего не сохраняется
-const APP_VERSION = '2.0';
+const APP_VERSION = '3.0';
 const STORE_KEY = 'finance-state-v1';
 
 /* ---------------- утилиты ---------------- */
@@ -517,9 +517,29 @@ function openSheet({ title = '', tall = false, onClose } = {}) {
   const head = el('div', { class: 'sheet-head' }, titleEl, el('button', { class: 'icon-btn', 'aria-label': 'Закрыть', onclick: () => api.close() }, '✕'));
   const body = el('div', { class: 'sheet-body' });
   const foot = el('div', { class: 'sheet-foot' });
+  // пустые элементы (null) не выводим как текст
+  for (const box of [body, foot]) {
+    const ap = box.append.bind(box), rc = box.replaceChildren.bind(box);
+    box.append = (...k) => ap(...k.flat().filter(x => x != null && x !== false));
+    box.replaceChildren = (...k) => rc(...k.flat().filter(x => x != null && x !== false));
+  }
   const panel = el('div', { class: 'sheet' + (tall ? ' tall' : '') }, head, body, foot);
   overlay.append(panel);
   overlay.addEventListener('click', e => { if (e.target === overlay) api.close(); });
+  // синяя кнопка на клавиатуре (Enter / →) сохраняет
+  panel.addEventListener('keydown', e => {
+    if (e.key !== 'Enter' || e.isComposing || !(e.target instanceof HTMLInputElement)) return;
+    e.preventDefault();
+    e.target.dispatchEvent(new Event('change'));
+    e.target.blur();
+    const primary = foot.querySelector('.btn.primary') || body.querySelector('.btn.primary');
+    if (primary) setTimeout(() => primary.click(), 30);
+  });
+  // в числовых полях при нажатии выделяем всё — новая цифра заменяет старую
+  panel.addEventListener('focusin', e => {
+    const t = e.target;
+    if (t instanceof HTMLInputElement && t.inputMode === 'decimal' && t.value) setTimeout(() => { try { t.select(); } catch (_) {} }, 0);
+  });
   document.body.append(overlay);
   const entry = { overlay, onClose, refresh: null, closed: false, pushed: false };
   sheetStack.push(entry);
@@ -785,7 +805,6 @@ function amountField(initial, curSymbol) {
     const expr = /[+\-−×÷*/xх]/i.test(input.value.trim());
     hint.textContent = expr && !isNaN(v) ? '= ' + money(v, curCode) : '';
   });
-  input.addEventListener('keydown', e => { if (e.key === 'Enter') input.blur(); });
   return { input, box, hint, opsRow, setCurrency(code) { curCode = code; curLbl.textContent = cur(code).symbol; input.dispatchEvent(new Event('input')); }, value: () => parseAmount(input.value) };
 }
 function walletChips(selectedId, onPick, excludeId) {
@@ -976,7 +995,7 @@ function openWalletEditor(w) {
   const curSel = el('select', { class: 'select', style: 'width:100%' }, ...S.currencies.map(c => el('option', { value: c.code }, `${c.code} (${c.symbol})`)));
   curSel.value = d.currency;
   if (used) curSel.disabled = true;
-  const start = el('input', { class: 'text-input', inputmode: 'decimal', placeholder: '0', value: fmtInput(+d.start || 0) });
+  const start = el('input', { class: 'text-input', inputmode: 'decimal', placeholder: '0', value: +d.start ? fmtInput(+d.start) : '' });
   const seg = el('div', { class: 'seg' });
   const segB = [['main', 'Основной'], ['res', 'Резерв']].map(([k, l]) => { const b = el('button', { type: 'button', class: 'seg-btn', onclick: () => { d.reserve = k === 'res'; segSync(); } }, l); b.dataset.k = k; seg.append(b); return b; });
   const segSync = () => segB.forEach(b => b.classList.toggle('sel', (b.dataset.k === 'res') === !!d.reserve));
@@ -1212,7 +1231,17 @@ async function start() {
   if (!saved && !DEMO) Store.save(S);
   // при возвращении в приложение после полуночи — обновить «Сегодня»
   document.addEventListener('visibilitychange', () => { if (!document.hidden) renderMain(); });
-  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    const hadController = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.register('sw.js').then(r => r.update()).catch(() => {});
+    // вышла новая версия — перезагрузить, когда ничего не открыто
+    let reloaded = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!hadController || reloaded) return;
+      const go = () => { if (reloaded) return; if (sheetStack.length) return setTimeout(go, 3000); reloaded = true; location.reload(); };
+      go();
+    });
+  }
 }
 start();
 </script>
