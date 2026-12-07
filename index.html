@@ -28,7 +28,7 @@ input,select{font:inherit;color:inherit}
 .sticky{position:sticky;top:0;z-index:5;background:var(--bg)}
 .top{display:flex;align-items:center;gap:6px;padding:calc(env(safe-area-inset-top) + 10px) 12px 6px}
 .tabs{pointer-events:auto;display:flex;background:#d9dedb;border-radius:14px;padding:3px;width:calc(100% - 24px);max-width:496px}
-.tabs button{flex:1;height:52px;border-radius:11px;font-weight:600;color:var(--muted);font-size:16px}
+.tabs button{flex:1;height:50px;border-radius:11px;font-weight:600;color:var(--muted);font-size:16px}
 .tabs button.sel{background:#fff;color:var(--text);box-shadow:0 1px 2px #00000014}
 .demo-bar{display:flex;align-items:center;gap:10px;margin:0 12px 10px;padding:9px 12px;border-radius:12px;background:#fff4d1;color:#6b5200;font-size:14px}
 .demo-bar span{flex:1}
@@ -68,6 +68,14 @@ main{padding:4px 12px calc(340px + env(safe-area-inset-bottom))}
 .cat-sum .cs-main{flex:1;min-width:0;display:flex;align-items:center;gap:8px;font-size:16px}
 .cat-sum .cs-count{background:var(--accent-soft);color:var(--accent);border-radius:999px;font-size:12px;font-weight:700;padding:2px 8px}
 .cat-sum .cs-amt{font-weight:600;white-space:nowrap}
+.ring-wrap{position:relative;margin:4px auto 12px}
+.ring-wrap svg.lines{position:absolute;left:0;top:0;pointer-events:none}
+.ring-wrap .ring-donut2{position:absolute}
+.ring-wrap .ring-donut2 .donut-wrap{width:100%;height:100%;margin:0}
+.ring-wrap .ring-donut2 .donut{width:100%;height:100%}
+.ring-btn{position:absolute;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font-size:27px;border:3px solid;box-sizing:border-box;padding:0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.ring-btn:active{transform:scale(.94)}
+.ring-pct2{position:absolute;width:60px;text-align:center;font-size:13px;font-weight:700;pointer-events:none}
 .cat-detail-big{font-size:34px;font-weight:700;margin:4px 2px 2px}
 .card{background:var(--card);border-radius:var(--radius);padding:16px;margin-bottom:12px;box-shadow:0 1px 2px #0000000a}
 .cards{display:grid;grid-template-columns:1fr;gap:12px;margin-bottom:12px}
@@ -93,8 +101,8 @@ main{padding:4px 12px calc(340px + env(safe-area-inset-bottom))}
 .donut-wrap{position:relative;width:220px;height:220px;margin:4px auto 8px}
 .donut{width:220px;height:220px;display:block}
 .donut-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;pointer-events:none}
-.dc-inc{color:var(--inc);font-weight:700;font-size:16px}
-.dc-exp{color:var(--exp);font-weight:700;font-size:16px}
+.dc-inc{color:var(--inc);font-weight:700;font-size:17px}
+.dc-exp{color:var(--exp);font-weight:700;font-size:17px}
 .dc-sub{font-size:11px;color:var(--muted)}
 .cat-row{display:flex;align-items:center;gap:12px;padding:9px 4px;width:100%;text-align:left;border-radius:12px}
 .cat-row:active,.cat-row.sel{background:#00000008}
@@ -128,13 +136,13 @@ main{padding:4px 12px calc(340px + env(safe-area-inset-bottom))}
 .more{display:block;margin:6px auto 0;color:var(--accent);font-weight:600;padding:10px}
 
 /* fab */
-.bottom{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;flex-direction:column;align-items:center;gap:16px;
-  padding:12px 0 calc(30px + env(safe-area-inset-bottom));background:linear-gradient(to top,var(--bg) 80%,#e8ebe900);pointer-events:none}
-.balance-bar{pointer-events:auto;min-width:300px;height:60px;padding:0 26px;border-radius:14px;background:#8cc59e;color:#fff;font-size:21px;font-weight:600;box-shadow:0 2px 6px #0000001f}
+.bottom{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;flex-direction:column;align-items:center;gap:12px;
+  padding:10px 0 calc(22px + env(safe-area-inset-bottom));background:linear-gradient(to top,var(--bg) 80%,#e8ebe900);pointer-events:none}
+.balance-bar{pointer-events:auto;width:min(334px,calc(100% - 40px));height:72px;padding:0 20px;border-radius:14px;background:#8cc59e;color:#fff;font-size:22px;font-weight:600;box-shadow:0 2px 6px #0000001f}
 .balance-bar.neg{background:#d98a7c}
-.fab-row{display:grid;grid-template-columns:repeat(2,108px);column-gap:96px;justify-content:center}
-.fab{pointer-events:auto;position:relative;width:108px;height:108px;border-radius:50%;background:#fff;box-shadow:0 3px 10px #0000001a}
-.fab i{position:absolute;left:50%;top:50%;width:40px;height:6px;border-radius:2px;background:currentColor;transform:translate(-50%,-50%)}
+.fab-row{display:grid;grid-template-columns:repeat(2,116px);column-gap:90px;justify-content:center}
+.fab{pointer-events:auto;position:relative;width:116px;height:116px;border-radius:50%;background:#fff;box-shadow:0 3px 10px #0000001a}
+.fab i{position:absolute;left:50%;top:50%;width:48px;height:7px;border-radius:4px;background:currentColor;transform:translate(-50%,-50%)}
 .fab i + i{transform:translate(-50%,-50%) rotate(90deg)}
 .fab.minus{border:5px solid #e48b7b;color:var(--exp)}
 .fab.plus{border:5px solid #7fc39c;color:var(--inc)}
@@ -262,7 +270,7 @@ main{padding:4px 12px calc(340px + env(safe-area-inset-bottom))}
 <script>
 'use strict';
 const DEMO = false;              // демо-режим: примерные данные, ничего не сохраняется
-const APP_VERSION = '8.0';
+const APP_VERSION = '9.0';
 const STORE_KEY = 'finance-state-v1';
 
 /* ---------------- утилиты ---------------- */
@@ -624,28 +632,87 @@ function renderMain() {
   $('#main').replaceChildren(...parts);
 }
 
-// вкладка «Траты»: кольцо и иконки категорий вокруг
+// вкладка «Траты»: кольцо и иконки вокруг, линии от доли к иконке (как в Monefy)
 const RING_POS = [[1,1],[1,2],[1,3],[1,4],[2,1],[2,4],[3,1],[3,4],[4,1],[4,4],[5,1],[5,2],[5,3],[5,4]];
+function mixHex(hex, p, base = 255) {
+  const n = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
+  return '#' + n.map(c => Math.round(c * p + base * (1 - p)).toString(16).padStart(2, '0')).join('');
+}
 function renderSpend(r, st) {
-  const out = [];
+  const NS = 'http://www.w3.org/2000/svg';
+  const W = Math.min(document.documentElement.clientWidth, 520) - 24;
+  const rowH = Math.max(70, Math.min(108, (window.innerHeight - 450) / 5));
+  const CW = W / 4, cx = W / 2, cy = 2.5 * rowH;
   const cats = S.categories.filter(c => c.kind === 'expense' && (!c.hidden || st.byCat[c.id]));
-  const items = cats.map(c => ({ c, v: st.byCat[c.id] || 0 })).filter(x => x.v > 0);
-  const grid = el('div', { class: 'ring-grid' });
-  grid.append(el('div', { class: 'ring-donut' }, donut(items, st.income, st.expense)));
-  cats.forEach((c, i) => {
-    let row, col;
-    if (i < RING_POS.length) [row, col] = RING_POS[i];
-    else { const k = i - RING_POS.length; row = 6 + Math.floor(k / 4); col = 1 + k % 4; }
-    const v = st.byCat[c.id] || 0;
-    const pct = st.expense && v ? Math.max(1, Math.round(v / st.expense * 100)) : 0;
-    const btn = el('button', { class: 'ring-cat' + (v ? '' : ' zero'), style: `grid-row:${row};grid-column:${col}`, 'aria-label': c.name },
-      el('span', { class: 'ring-ico', style: `--c:${c.color}` }, c.emoji),
-      el('span', { class: 'ring-pct' }, pct ? pct + '%' : ''));
+  const extraRows = Math.ceil(Math.max(0, cats.length - RING_POS.length) / 4);
+  const H = rowH * (5 + extraRows);
+  const posOf = i => i < RING_POS.length ? RING_POS[i] : [6 + Math.floor((i - RING_POS.length) / 4), 1 + (i - RING_POS.length) % 4];
+  const center = ([row, col]) => [(col - 0.5) * CW, (row - 0.5) * rowH];
+  const ang = ([x, y]) => ((Math.atan2(x - cx, -(y - cy)) * 180 / Math.PI) + 360) % 360;
+  const items = cats.map((c, i) => ({ c, v: st.byCat[c.id] || 0, pos: center(posOf(i)), inRing: i < RING_POS.length }));
+  // доли на круге идут в том же порядке, что и иконки вокруг — линии не пересекаются
+  const ringOrder = items.filter(x => x.inRing && x.v > 0).sort((a, b) => ang(a.pos) - ang(b.pos));
+  const segs = ringOrder.concat(items.filter(x => !x.inRing && x.v > 0));
+  const total = segs.reduce((a, x) => a + x.v, 0);
+  const start = segs.length ? ang(segs[0].pos) - segs[0].v / total * 180 : 0;
+  const SV = Math.min(2.3 * CW, 3 * rowH - 20, 240);
+  // кольцо
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('viewBox', '0 0 200 200'); svg.setAttribute('class', 'donut');
+  const R = 78, C = 2 * Math.PI * R;
+  const circ = (stroke, dash, off) => {
+    const c = document.createElementNS(NS, 'circle');
+    c.setAttribute('cx', 100); c.setAttribute('cy', 100); c.setAttribute('r', R);
+    c.setAttribute('fill', 'none'); c.setAttribute('stroke', stroke); c.setAttribute('stroke-width', 24);
+    if (dash) { c.setAttribute('stroke-dasharray', dash); c.setAttribute('stroke-dashoffset', off); }
+    c.setAttribute('transform', `rotate(${start - 90} 100 100)`);
+    svg.append(c);
+  };
+  circ('#dfe3e0');
+  const lines = document.createElementNS(NS, 'svg');
+  lines.setAttribute('class', 'lines'); lines.setAttribute('width', W); lines.setAttribute('height', H); lines.setAttribute('aria-hidden', 'true');
+  const Rout = 90 / 200 * SV;
+  let acc = 0;
+  for (const x of segs) {
+    const frac = x.v / total, len = frac * C;
+    circ(x.c.color, `${Math.max(0.1, len - (segs.length > 1 ? 1.5 : 0))} ${C}`, -acc);
+    const a0 = start + acc / C * 360, a1 = a0 + frac * 360;
+    acc += len;
+    if (!x.inRing) continue;
+    // точка на доле, ближайшая к направлению на иконку
+    let ia = ang(x.pos); while (ia < a0 - 180) ia += 360; while (ia > a0 + 180) ia -= 360;
+    const pad = Math.min(4, frac * 180);
+    const aDeg = Math.min(Math.max(ia, a0 + pad), a1 - pad), aRad = aDeg * Math.PI / 180;
+    const px = cx + (Rout + 3) * Math.sin(aRad), py = cy - (Rout + 3) * Math.cos(aRad);
+    const [ix, iy] = x.pos, dx = ix - px, dy = iy - py, d = Math.hypot(dx, dy);
+    if (d < 40) continue;
+    // линия не должна проходить сквозь круг
+    const t = Math.max(0, Math.min(1, ((cx - px) * dx + (cy - py) * dy) / (d * d)));
+    if (Math.hypot(px + dx * t - cx, py + dy * t - cy) < Rout - 1) continue;
+    const k = (d - 31) / d;
+    const ln = document.createElementNS(NS, 'line');
+    ln.setAttribute('x1', px); ln.setAttribute('y1', py); ln.setAttribute('x2', px + dx * k); ln.setAttribute('y2', py + dy * k);
+    ln.setAttribute('stroke', x.c.color); ln.setAttribute('stroke-width', 1.5);
+    lines.append(ln);
+  }
+  const wrap = el('div', { class: 'ring-wrap', style: `width:${W}px;height:${H}px` }, lines,
+    el('div', { class: 'ring-donut2', style: `left:${cx - SV / 2}px;top:${cy - SV / 2}px;width:${SV}px;height:${SV}px` },
+      el('div', { class: 'donut-wrap' }, svg,
+        el('div', { class: 'donut-center' },
+          el('div', { class: 'dc-inc' }, money(st.income)),
+          el('div', { class: 'dc-exp' }, money(st.expense)),
+          el('div', { class: 'dc-sub' }, 'доходы / расходы')))));
+  for (const x of items) {
+    const [ix, iy] = x.pos, c = x.c;
+    const pct = st.expense && x.v ? Math.max(1, Math.round(x.v / st.expense * 100)) : 0;
+    const btn = el('button', { class: 'ring-btn', 'aria-label': c.name,
+      style: `left:${ix - 28}px;top:${iy - 28}px;background:${mixHex(c.color, x.v ? .30 : .16)};border-color:${x.v ? c.color : mixHex(c.color, .55)}` }, c.emoji);
     btn.addEventListener('click', () => openCatDetail(c.id));
     btn.addEventListener('contextmenu', e => { e.preventDefault(); openCatDetail(c.id); });
-    grid.append(btn);
-  });
-  out.push(grid);
+    wrap.append(btn);
+    if (pct) wrap.append(el('span', { class: 'ring-pct2', style: `left:${ix - 30}px;top:${iy + 30}px;color:${mixHex(c.color, .75, 0)}` }, pct + '%'));
+  }
+  const out = [wrap];
   if (st.missing.length) out.push(el('div', { class: 'warn' }, `Не задан курс: ${st.missing.join(', ')} — эти суммы не учтены. Меню → Валюты.`));
   return out;
 }
@@ -1248,6 +1315,8 @@ async function start() {
   if (!saved && !DEMO) Store.save(S);
   // при возвращении в приложение после полуночи — обновить «Сегодня»
   document.addEventListener('visibilitychange', () => { if (!document.hidden) renderMain(); });
+  // поворот экрана или смена размера окна — перерисовать круг под новый размер
+  let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (UI.tab === 'spend' && !sheetStack.length) renderMain(); }, 200); });
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
     const hadController = !!navigator.serviceWorker.controller;
     navigator.serviceWorker.register('sw.js').then(r => r.update()).catch(() => {});
