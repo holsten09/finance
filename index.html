@@ -1,0 +1,1220 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f5f6f4">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Финансы</title>
+<style>
+:root{
+  --bg:#f5f6f4; --card:#ffffff; --text:#1e2326; --muted:#7b8389; --line:#e7e9e6;
+  --accent:#2f6f5e; --accent-soft:#e3efea;
+  --inc:#2e8b57; --exp:#c8553d; --exp-soft:#fbeae6; --inc-soft:#e4f3ea;
+  --radius:18px;
+  --font: system-ui, -apple-system, "Roboto", "Segoe UI", sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);font-size:16px}
+body{min-height:100dvh;overscroll-behavior-y:contain}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+input,select{font:inherit;color:inherit}
+#app{max-width:520px;margin:0 auto;min-height:100dvh;position:relative}
+
+/* top */
+.sticky{position:sticky;top:0;z-index:5;background:var(--bg)}
+.top{display:flex;align-items:center;gap:6px;padding:calc(env(safe-area-inset-top) + 10px) 12px 6px}
+.tabs{display:flex;background:#e9ebe8;border-radius:12px;padding:3px;margin:2px 12px 4px}
+.tabs button{flex:1;height:38px;border-radius:10px;font-weight:600;color:var(--muted);font-size:15px}
+.tabs button.sel{background:#fff;color:var(--text);box-shadow:0 1px 2px #00000014}
+.demo-bar{display:flex;align-items:center;gap:10px;margin:0 12px 10px;padding:9px 12px;border-radius:12px;background:#fff4d1;color:#6b5200;font-size:14px}
+.demo-bar span{flex:1}
+.demo-bar button{font-weight:700;color:#6b5200;text-decoration:underline}
+.top-title{flex:1;font-weight:700;font-size:20px;letter-spacing:-.2px}
+.icon-btn{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:20px;color:var(--text)}
+.icon-btn:active{background:#0000000d}
+.period-pill{padding:8px 14px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-weight:600;font-size:15px}
+.period-nav{display:flex;align-items:center;justify-content:space-between;padding:2px 8px 6px}
+.period-nav button{width:44px;height:40px;font-size:26px;color:var(--muted);border-radius:12px}
+.period-nav button:disabled{opacity:.2}
+.period-nav button:active{background:#0000000d}
+#periodLabel{font-weight:600;font-size:17px}
+
+main{padding:4px 12px calc(190px + env(safe-area-inset-bottom))}
+
+/* кольцо с иконками, как в Monefy */
+.ring-grid{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:86px;align-items:center;justify-items:center;margin:4px 0 8px}
+.ring-donut{grid-row:2/5;grid-column:2/4;width:100%;height:100%;display:grid;place-items:center}
+.ring-donut .donut-wrap{width:min(100%,250px);height:auto;aspect-ratio:1;margin:0}
+.ring-donut .donut{width:100%;height:100%}
+.ring-cat{display:flex;flex-direction:column;align-items:center;gap:4px;padding:4px;border-radius:14px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.ring-cat:active{background:#0000000a}
+.ring-ico{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font-size:27px}
+.ring-cat.zero .ring-ico{opacity:.45}
+.ring-pct{font-size:13px;font-weight:600;color:var(--muted);min-height:16px}
+.sum-strip{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:6px}
+.sum-cell{background:var(--card);border-radius:14px;padding:10px 12px;box-shadow:0 1px 2px #0000000a}
+.sum-cell small{display:block;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;font-weight:600}
+.sum-cell b{font-size:19px}
+.cat-detail-big{font-size:34px;font-weight:700;margin:4px 2px 2px}
+.card{background:var(--card);border-radius:var(--radius);padding:16px;margin-bottom:12px;box-shadow:0 1px 2px #0000000a}
+.cards{display:grid;grid-template-columns:1fr;gap:12px;margin-bottom:12px}
+.cards .card{margin:0}
+.card-label{font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);font-weight:600;margin-bottom:6px}
+.big{font-size:32px;font-weight:700;letter-spacing:-.5px}
+.big.neg{color:var(--exp)}
+.lines{margin-top:10px;display:grid;gap:6px}
+.line{display:flex;justify-content:space-between;font-size:15px;color:var(--muted)}
+.line b{font-weight:600;color:var(--text)}
+.line b.inc{color:var(--inc)} .line b.exp{color:var(--exp)}
+.res-head{display:flex;justify-content:space-between;align-items:baseline}
+.res-total{font-size:22px;font-weight:700}
+.total-line{margin-top:10px;padding-top:10px;border-top:1px solid var(--line);display:flex;justify-content:space-between;font-size:15px}
+.total-line b{font-weight:700}
+
+.banner{display:flex;gap:10px;align-items:center;background:#fff7e6;border:1px solid #f1dfb3;border-radius:14px;padding:10px 12px;margin-bottom:12px;font-size:14px}
+.banner span{flex:1}
+.banner button{color:var(--accent);font-weight:600}
+.warn{font-size:13px;color:#a8641c;margin-top:8px}
+
+/* donut */
+.donut-wrap{position:relative;width:220px;height:220px;margin:4px auto 8px}
+.donut{width:220px;height:220px;display:block}
+.donut-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;pointer-events:none}
+.dc-inc{color:var(--inc);font-weight:700;font-size:16px}
+.dc-exp{color:var(--exp);font-weight:700;font-size:16px}
+.dc-sub{font-size:11px;color:var(--muted)}
+.cat-row{display:flex;align-items:center;gap:12px;padding:9px 4px;width:100%;text-align:left;border-radius:12px}
+.cat-row:active,.cat-row.sel{background:#00000008}
+.cat-row.sel{outline:2px solid var(--accent-soft)}
+.cr-main{flex:1;min-width:0}
+.cr-top{display:flex;justify-content:space-between;gap:8px;font-size:15px}
+.cr-top span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cr-top b{font-weight:600;white-space:nowrap}
+.cr-bar{height:5px;border-radius:3px;background:var(--line);margin-top:6px;overflow:hidden}
+.cr-bar i{display:block;height:100%;border-radius:3px}
+.cr-pct{font-size:12px;color:var(--muted);width:36px;text-align:right}
+.empty{color:var(--muted);text-align:center;padding:18px 8px;font-size:15px}
+
+.cat-ico{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:21px;flex:none;background:#f0f1ef}
+
+/* ops */
+.ops-head{display:flex;align-items:center;justify-content:space-between;margin:6px 4px 8px}
+.ops-head h3{margin:0;font-size:17px}
+.filter-chip{background:var(--accent-soft);color:var(--accent);padding:6px 12px;border-radius:999px;font-size:14px;font-weight:600}
+.day{background:var(--card);border-radius:var(--radius);padding:6px 12px;margin-bottom:10px;box-shadow:0 1px 2px #0000000a}
+.day-head{display:flex;justify-content:space-between;padding:8px 2px 6px;font-size:14px;color:var(--muted);border-bottom:1px solid var(--line)}
+.day-head b{font-weight:600}
+.op{display:flex;align-items:center;gap:12px;padding:10px 2px;width:100%;text-align:left;border-bottom:1px solid var(--line)}
+.op:last-child{border-bottom:0}
+.op:active{background:#00000006}
+.op-main{flex:1;min-width:0}
+.op-name{font-size:16px}
+.op-sub{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.op-amt{font-weight:600;font-size:16px;white-space:nowrap}
+.op-amt.inc{color:var(--inc)} .op-amt.tr{color:var(--muted)}
+.more{display:block;margin:6px auto 0;color:var(--accent);font-weight:600;padding:10px}
+
+/* fab */
+.bottom{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;flex-direction:column;align-items:center;gap:12px;
+  padding:14px 0 calc(16px + env(safe-area-inset-bottom));background:linear-gradient(to top,var(--bg) 80%,#f5f6f400);pointer-events:none}
+.balance-bar{pointer-events:auto;min-width:260px;height:50px;padding:0 22px;border-radius:12px;background:#8cc59e;color:#fff;font-size:19px;font-weight:600;box-shadow:0 2px 6px #0000001f}
+.balance-bar.neg{background:#d98a7c}
+.fab-row{display:grid;grid-template-columns:repeat(2,76px);column-gap:110px;justify-content:center}
+.fab{pointer-events:auto;position:relative;width:76px;height:76px;border-radius:50%;background:#fff;box-shadow:0 3px 10px #0000001a}
+.fab i{position:absolute;left:50%;top:50%;width:30px;height:4px;border-radius:2px;background:currentColor;transform:translate(-50%,-50%)}
+.fab i + i{transform:translate(-50%,-50%) rotate(90deg)}
+.fab.minus{border:4px solid #e48b7b;color:var(--exp)}
+.fab.plus{border:4px solid #7fc39c;color:var(--inc)}
+.fab:active{transform:scale(.95)}
+
+/* sheets */
+.overlay{position:fixed;inset:0;z-index:20;background:#0000;transition:background .2s;display:flex;align-items:flex-end;justify-content:center}
+.overlay.open{background:#00000059}
+.sheet{width:100%;max-width:520px;max-height:88dvh;background:var(--bg);border-radius:22px 22px 0 0;display:flex;flex-direction:column;transform:translateY(100%);transition:transform .22s ease-out}
+.sheet.tall{height:94dvh;max-height:94dvh}
+.overlay.open .sheet{transform:none}
+.sheet-head{display:flex;align-items:center;padding:12px 10px 4px 18px}
+.sheet-title{flex:1;font-weight:700;font-size:18px}
+.sheet-body{flex:1;overflow-y:auto;padding:6px 16px 16px;-webkit-overflow-scrolling:touch}
+.sheet-foot{display:flex;gap:10px;padding:10px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--bg)}
+.sheet-foot:empty{display:none}
+.lbl{font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);font-weight:600;margin:16px 2px 8px}
+
+.btn{height:50px;border-radius:14px;padding:0 18px;font-weight:600;font-size:16px}
+.btn.wide{flex:1;width:100%}
+.btn.primary{background:var(--accent);color:#fff}
+.btn.ghost{background:var(--card);border:1px solid var(--line)}
+.btn.danger{background:var(--exp);color:#fff}
+.btn.danger-ghost{color:var(--exp);background:var(--exp-soft)}
+.btn:active{filter:brightness(.95)}
+.btn:disabled{opacity:.4}
+
+.seg{display:flex;background:#e9ebe8;border-radius:12px;padding:3px;margin-top:4px}
+.seg-btn{flex:1;height:40px;border-radius:10px;font-weight:600;color:var(--muted)}
+.seg-btn.sel{background:#fff;color:var(--text);box-shadow:0 1px 2px #00000014}
+.sheet[data-type="expense"] .seg-btn.sel{color:var(--exp)}
+.sheet[data-type="income"] .seg-btn.sel{color:var(--inc)}
+
+.amount-box{display:flex;align-items:center;background:var(--card);border-radius:16px;margin-top:12px;padding:6px 16px;border:2px solid transparent}
+.amount-box.err{border-color:var(--exp)}
+.amount-input{flex:1;min-width:0;border:0;outline:0;background:none;font-size:36px;font-weight:700;padding:8px 0}
+.amount-cur{font-size:24px;color:var(--muted);font-weight:600}
+.ops-row{display:flex;gap:8px;margin-top:8px}
+.op-btn{flex:1;height:38px;border-radius:10px;background:var(--card);border:1px solid var(--line);font-size:20px;color:var(--muted)}
+.calc-hint{font-size:14px;color:var(--muted);min-height:18px;margin:6px 4px 0}
+
+.cat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;border-radius:14px;border:2px solid transparent}
+.cat-grid.err{border-color:var(--exp)}
+.cat-btn{display:flex;flex-direction:column;align-items:center;gap:5px;padding:8px 2px;border-radius:14px;background:var(--card);border:2px solid transparent}
+.cat-btn .cat-name{font-size:12px;line-height:1.2;text-align:center;overflow:hidden;text-overflow:ellipsis;max-width:100%;white-space:nowrap}
+.cat-btn.sel{border-color:var(--accent);background:var(--accent-soft)}
+
+.chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chip{padding:9px 14px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:15px}
+.chip.sel{background:var(--accent);border-color:var(--accent);color:#fff}
+.date-input,.text-input,.select{height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 12px;outline:0}
+.text-input{width:100%}
+.text-input:focus,.date-input:focus,.select:focus{border-color:var(--accent)}
+.rate-hint{font-size:14px;color:var(--muted);margin:8px 2px 0}
+
+.menu-item,.list-row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);border-radius:14px;padding:12px;margin-bottom:8px}
+.menu-item:active,.list-row:active{filter:brightness(.97)}
+.mi-ico{font-size:24px;width:40px;text-align:center}
+.mi-text,.lr-main{flex:1;display:flex;flex-direction:column;min-width:0}
+.mi-text small,.lr-main small{color:var(--muted);font-size:13px;margin-top:2px}
+.mi-arrow{color:var(--muted);font-size:22px}
+.lr-amt{font-weight:600;white-space:nowrap}
+
+.emoji-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
+.emoji-grid button{height:40px;border-radius:10px;font-size:22px;background:var(--card);border:2px solid transparent}
+.emoji-grid button.sel{border-color:var(--accent)}
+.color-grid{display:flex;flex-wrap:wrap;gap:10px}
+.color-grid button{width:34px;height:34px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px var(--line)}
+.color-grid button.sel{box-shadow:0 0 0 3px var(--accent)}
+.hint{font-size:14px;color:var(--muted);margin:8px 2px;line-height:1.4}
+
+.rate-row{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:14px;padding:10px 12px;margin-bottom:8px}
+.rate-row .rr-l{flex:1;font-size:15px}
+.rate-row input{width:110px;text-align:right}
+.rate-row .x{color:var(--muted);font-size:18px;width:30px;height:30px}
+.conv{background:var(--card);border-radius:16px;padding:12px}
+.conv-row{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.conv-row input{flex:1;min-width:0}
+.conv-res{font-size:28px;font-weight:700;margin-top:6px}
+.period-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.period-grid button{height:52px;border-radius:14px;background:var(--card);font-weight:600;border:2px solid transparent}
+.period-grid button.sel{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+.confirm-text{font-size:16px;line-height:1.45;margin:6px 2px 4px}
+.stat{display:flex;justify-content:space-between;padding:8px 2px;border-bottom:1px solid var(--line);font-size:15px}
+.stat span:first-child{color:var(--muted)}
+.btn-col{display:grid;gap:8px;margin-top:12px}
+
+#toast{position:fixed;left:50%;bottom:calc(200px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);opacity:0;background:#1e2326;color:#fff;padding:10px 18px;border-radius:999px;font-size:15px;z-index:50;transition:.2s;pointer-events:none;white-space:nowrap}
+#toast.show{opacity:1;transform:translateX(-50%)}
+.demo-flag{font-size:12px;background:#fff1c2;color:#7a5a00;padding:3px 8px;border-radius:6px;font-weight:600}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="sticky">
+    <header class="top">
+      <button id="menuBtn" class="icon-btn" aria-label="Меню">☰</button>
+      <div class="top-title">Финансы</div>
+      <button id="addTr" class="icon-btn" aria-label="Перевод между кошельками">⇄</button>
+      <button id="periodBtn" class="period-pill">Месяц</button>
+    </header>
+    <div class="tabs" id="tabs">
+      <button data-tab="spend">Траты</button>
+      <button data-tab="ops">Операции</button>
+      <button data-tab="bal">Баланс</button>
+    </div>
+    <div class="period-nav">
+      <button id="prevP" aria-label="Назад">‹</button>
+      <div id="periodLabel"></div>
+      <button id="nextP" aria-label="Вперёд">›</button>
+    </div>
+  </div>
+  <div id="demoBar"></div>
+  <main id="main"></main>
+  <div class="bottom">
+    <button class="balance-bar" id="balBar">Баланс</button>
+    <div class="fab-row">
+      <button class="fab minus" id="addExp" aria-label="Расход"><i></i></button>
+      <button class="fab plus" id="addInc" aria-label="Доход"><i></i><i></i></button>
+    </div>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script>
+'use strict';
+const DEMO = false;              // демо-режим: примерные данные, ничего не сохраняется
+const APP_VERSION = '2.0';
+const STORE_KEY = 'finance-state-v1';
+
+/* ---------------- утилиты ---------------- */
+const $ = (s, r = document) => r.querySelector(s);
+function el(tag, attrs = {}, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v == null || v === false) continue;
+    if (k === 'class') e.className = v;
+    else if (k === 'style') e.style.cssText = v;
+    else if (k.startsWith('on') && typeof v === 'function') e.addEventListener(k.slice(2), v);
+    else if (k === 'value') e.value = v;
+    else e.setAttribute(k, v === true ? '' : v);
+  }
+  for (const c of kids.flat()) {
+    if (c == null || c === false) continue;
+    e.append(c.nodeType ? c : document.createTextNode(String(c)));
+  }
+  return e;
+}
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const pad = n => String(n).padStart(2, '0');
+const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const parseYmd = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+const todayYmd = () => ymd(new Date());
+const MONTHS = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+const MONTHS_G = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+const MONTHS_S = ['янв','фев','мар','апр','май','июн','июл','авг','сен','окт','ноя','дек'];
+const WD = ['вс','пн','вт','ср','чт','пт','сб'];
+const nf = new Intl.NumberFormat('ru-RU', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+const round2 = v => Math.round(v * 100) / 100;
+
+function toast(msg) {
+  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), 1800);
+}
+
+// сумма с поддержкой простых выражений: 500+350, 1200*3 и т.п.
+function parseAmount(str) {
+  if (str == null) return NaN;
+  const s = String(str).replace(/\s/g, '').replace(/,/g, '.').replace(/[−–]/g, '-').replace(/[×xх]/gi, '*').replace(/÷/g, '/');
+  if (!s || !/^[0-9.+\-*/]+$/.test(s)) return NaN;
+  const toks = s.match(/\d*\.?\d+|[+\-*/]/g);
+  if (!toks || toks.join('') !== s) return NaN;
+  let pos = 0;
+  const num = () => { const v = parseFloat(toks[pos++]); if (isNaN(v)) throw 0; return v; };
+  const term = () => { let v = num(); while (toks[pos] === '*' || toks[pos] === '/') { const op = toks[pos++]; const r = num(); v = op === '*' ? v * r : v / r; } return v; };
+  try {
+    let v = term();
+    while (toks[pos] === '+' || toks[pos] === '-') { const op = toks[pos++]; const r = term(); v = op === '+' ? v + r : v - r; }
+    if (pos !== toks.length || !isFinite(v)) return NaN;
+    return round2(v);
+  } catch (e) { return NaN; }
+}
+const fmtInput = v => (v == null || v === '' ? '' : String(round2(v)).replace('.', ','));
+
+/* ---------------- данные ---------------- */
+const DEF_CATS = [
+  ['c_food','Еда','🛒','#d9849b'], ['c_cafe','Кафе','🍽️','#8fbfa3'], ['c_fun','Развлечения','🍸','#e0a458'],
+  ['c_car','Машина','🚗','#7a8aa0'], ['c_taxi','Такси','🚕','#d6a23a'], ['c_trans','Транспорт','🚆','#c98078'],
+  ['c_home','Дом','🏠','#6f95c9'], ['c_pet','Питомец','🐈','#7fb59a'], ['c_gift','Подарки','🎁','#c7a3b4'],
+  ['c_health','Здоровье','🩺','#c95c4f'], ['c_bills','Счета','🧾','#c9b04a'], ['c_phone','Связь','📱','#a99bc2'],
+  ['c_clothes','Одежда','👕','#a77cc7'], ['c_hyg','Гигиена','🧴','#6c88a8'],
+];
+const EMOJIS = ['🛒','🍽️','☕','🍸','🍕','🥦','🚗','🚕','🚆','⛽','🅿️','✈️','🏠','🛋️','💡','🔧','🐈','🐕','🎁','🎉','🩺','💊','🦷','🧾','📱','💻','👕','👟','💄','🧴','✂️','🎓','📚','🎵','🎮','🎬','🏖️','🏋️','⚽','💼','💰','💵','🏦','💲','💳','👛','🛠️','👶','❤️','📦','🎯','🌿'];
+const COLORS = ['#d9849b','#8fbfa3','#e0a458','#7a8aa0','#d6a23a','#c98078','#6f95c9','#7fb59a','#c7a3b4','#c95c4f','#c9b04a','#a99bc2','#a77cc7','#6c88a8','#5fa8a0','#b0896a','#3f9a6b','#8a8f93'];
+
+function defaultState() {
+  return {
+    v: 1,
+    baseCurrency: 'RUB',
+    currencies: [
+      { code: 'RUB', symbol: '₽', rate: 1 },
+      { code: 'USD', symbol: '$', rate: null },
+      { code: 'EUR', symbol: '€', rate: null },
+      { code: 'MDL', symbol: 'лей', rate: null },
+    ],
+    wallets: [
+      { id: 'w_main', name: 'Основной', emoji: '💳', currency: 'RUB', reserve: false, start: 0 },
+      { id: 'w_cash', name: 'Наличные', emoji: '💵', currency: 'RUB', reserve: true, start: 0 },
+      { id: 'w_dep',  name: 'Вклад',    emoji: '🏦', currency: 'RUB', reserve: true, start: 0 },
+      { id: 'w_usd',  name: 'Доллары',  emoji: '💲', currency: 'USD', reserve: true, start: 0 },
+    ],
+    categories: [
+      ...DEF_CATS.map(([id, name, emoji, color]) => ({ id, name, emoji, color, kind: 'expense' })),
+      { id: 'c_salary', name: 'Зарплата', emoji: '💰', color: '#3f9a6b', kind: 'income' },
+    ],
+    tx: [],
+    settings: { period: 'month', lastWallet: 'w_main', lastExport: null },
+  };
+}
+function migrate(s) {
+  const d = defaultState();
+  if (!s || typeof s !== 'object') return d;
+  for (const k of Object.keys(d)) if (s[k] == null) s[k] = d[k];
+  s.settings = Object.assign({}, d.settings, s.settings);
+  if (!s.currencies.find(c => c.code === s.baseCurrency)) s.currencies.unshift({ code: s.baseCurrency, symbol: s.baseCurrency, rate: 1 });
+  s.currencies.find(c => c.code === s.baseCurrency).rate = 1;
+  s.tx = s.tx.filter(t => t && t.id && t.date && typeof t.amount === 'number');
+  return s;
+}
+
+/* ---------------- хранилище (только телефон) ---------------- */
+const Store = {
+  db: null, mode: 'memory', persisted: false,
+  async init() {
+    if (DEMO) { this.mode = 'memory'; return; }
+    try {
+      this.db = await new Promise((res, rej) => {
+        const r = indexedDB.open('finance-app', 1);
+        r.onupgradeneeded = () => r.result.createObjectStore('kv');
+        r.onsuccess = () => res(r.result);
+        r.onerror = () => rej(r.error);
+      });
+      this.mode = 'idb';
+    } catch (e) {
+      try { localStorage.setItem('__t', '1'); localStorage.removeItem('__t'); this.mode = 'ls'; } catch (e2) { this.mode = 'memory'; }
+    }
+    try {
+      if (navigator.storage && navigator.storage.persist) {
+        this.persisted = await navigator.storage.persisted();
+        if (!this.persisted) this.persisted = await navigator.storage.persist();
+      }
+    } catch (e) {}
+  },
+  async load() {
+    let s = null;
+    if (this.mode === 'idb') { try { s = await this._get(STORE_KEY); } catch (e) {} }
+    if (!s && this.mode !== 'memory') { try { const t = localStorage.getItem(STORE_KEY); if (t) s = JSON.parse(t); } catch (e) {} }
+    return s;
+  },
+  async save(state) {
+    if (this.mode === 'memory' || demoActive) return;
+    if (this.mode === 'idb') { try { await this._put(STORE_KEY, JSON.parse(JSON.stringify(state))); } catch (e) { console.error(e); toast('Ошибка сохранения'); } }
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {} // запасная копия
+  },
+  _get(k) { return new Promise((res, rej) => { const q = this.db.transaction('kv', 'readonly').objectStore('kv').get(k); q.onsuccess = () => res(q.result || null); q.onerror = () => rej(q.error); }); },
+  _put(k, v) { return new Promise((res, rej) => { const tx = this.db.transaction('kv', 'readwrite'); tx.objectStore('kv').put(v, k); tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error); }); },
+};
+
+let S = defaultState();
+const UI = { period: 'month', offset: 0, custom: null, filterCat: null, opsLimit: 60, tab: 'spend' };
+
+/* ---------------- демо-режим: примерные данные в памяти, настоящие не трогаются ---------------- */
+let demoActive = false, realS = null;
+function enterDemo() {
+  if (demoActive) return;
+  realS = S; S = defaultState(); seedDemo(S); demoActive = true;
+  UI.offset = 0; UI.opsLimit = 60;
+  renderMain(); toast('Демо-режим включён');
+}
+function exitDemo() {
+  if (!demoActive) return;
+  S = realS || S; realS = null; demoActive = false;
+  UI.offset = 0; UI.opsLimit = 60;
+  while (sheetStack.length) { const top = sheetStack[sheetStack.length - 1]; removeEntry(top); if (top.pushed) { pendingBack++; try { history.back(); } catch (e) { pendingBack--; } } }
+  renderMain(); toast('Вы вернулись к своим данным');
+}
+
+/* ---------------- справочники ---------------- */
+const cur = code => S.currencies.find(c => c.code === code) || { code, symbol: code, rate: null };
+const walletOf = id => S.wallets.find(w => w.id === id) || S.wallets[0];
+const catOf = id => S.categories.find(c => c.id === id) || { id, name: 'Без категории', emoji: '❔', color: '#8a8f93' };
+const visibleCats = (kind, includeId) => S.categories.filter(c => c.kind === kind && (!c.hidden || c.id === includeId));
+const visibleWallets = includeId => S.wallets.filter(w => !w.hidden || w.id === includeId);
+const defaultWallet = () => { const w = S.wallets.find(x => x.id === S.settings.lastWallet && !x.hidden) || S.wallets.find(x => !x.hidden && !x.reserve) || S.wallets[0]; return w && w.id; };
+const money = (v, code) => `${nf.format(round2(v)).replace('-', '−')} ${cur(code || S.baseCurrency).symbol}`;
+const signed = (v, code) => (v > 0 ? '+' : v < 0 ? '−' : '') + money(Math.abs(v), code);
+function rateOf(code) { return code === S.baseCurrency ? 1 : cur(code).rate; }
+function toBase(amt, code) { const r = rateOf(code); return r ? amt * r : 0; }
+
+/* ---------------- расчёты ---------------- */
+function walletBalance(w, upTo) {
+  let b = +w.start || 0;
+  for (const t of S.tx) {
+    if (upTo && t.date > upTo) continue;
+    if (t.type === 'expense' && t.wallet === w.id) b -= t.amount;
+    else if (t.type === 'income' && t.wallet === w.id) b += t.amount;
+    else if (t.type === 'transfer') {
+      if (t.wallet === w.id) b -= t.amount;
+      if (t.toWallet === w.id) b += (t.toAmount != null ? t.toAmount : t.amount);
+    }
+  }
+  return b;
+}
+const PERIODS = [['day','День'],['week','Неделя'],['month','Месяц'],['q3','3 месяца'],['h6','Полгода'],['year','Год'],['all','Всё время'],['custom','Интервал']];
+const PERIOD_NAME = Object.fromEntries(PERIODS);
+function periodRange() {
+  const now = new Date(), y = now.getFullYear(), m = now.getMonth(), o = UI.offset;
+  let s, e, label;
+  switch (UI.period) {
+    case 'day': {
+      s = e = addDays(now, o);
+      label = o === 0 ? 'Сегодня' : o === -1 ? 'Вчера' : `${s.getDate()} ${MONTHS_G[s.getMonth()]}${s.getFullYear() !== y ? ' ' + s.getFullYear() : ''}`;
+      break;
+    }
+    case 'week': {
+      const dow = (now.getDay() + 6) % 7;
+      s = addDays(now, -dow + o * 7); e = addDays(s, 6);
+      label = s.getMonth() === e.getMonth() ? `${s.getDate()}–${e.getDate()} ${MONTHS_G[e.getMonth()]}` : `${s.getDate()} ${MONTHS_S[s.getMonth()]} – ${e.getDate()} ${MONTHS_S[e.getMonth()]}`;
+      break;
+    }
+    case 'month': {
+      s = new Date(y, m + o, 1); e = new Date(y, m + o + 1, 0);
+      label = `${MONTHS[s.getMonth()]} ${s.getFullYear()}`;
+      break;
+    }
+    case 'q3': case 'h6': {
+      const n = UI.period === 'q3' ? 3 : 6, endM = m + o * n;
+      s = new Date(y, endM - n + 1, 1); e = new Date(y, endM + 1, 0);
+      label = `${MONTHS_S[s.getMonth()]}${s.getFullYear() !== e.getFullYear() ? ' ' + s.getFullYear() : ''} – ${MONTHS_S[e.getMonth()]} ${e.getFullYear()}`;
+      label = label[0].toUpperCase() + label.slice(1);
+      break;
+    }
+    case 'year': {
+      s = new Date(y + o, 0, 1); e = new Date(y + o, 11, 31); label = String(y + o); break;
+    }
+    case 'custom': {
+      const c = UI.custom || { from: todayYmd(), to: todayYmd() };
+      const a = parseYmd(c.from), b = parseYmd(c.to);
+      return { from: c.from, to: c.to, label: `${pad(a.getDate())}.${pad(a.getMonth() + 1)}.${String(a.getFullYear()).slice(2)} – ${pad(b.getDate())}.${pad(b.getMonth() + 1)}.${String(b.getFullYear()).slice(2)}` };
+    }
+    default: return { from: null, to: null, label: 'Всё время' };
+  }
+  return { from: ymd(s), to: ymd(e), label };
+}
+function stats(r) {
+  const inR = t => (!r.from || t.date >= r.from) && (!r.to || t.date <= r.to);
+  const W = Object.fromEntries(S.wallets.map(w => [w.id, w]));
+  let income = 0, expense = 0, mainInc = 0, mainExp = 0, missing = new Set();
+  const byCat = {};
+  for (const t of S.tx) {
+    if (!inR(t) || t.type === 'transfer') continue;
+    const w = W[t.wallet]; if (!w) continue;
+    if (!rateOf(w.currency)) missing.add(w.currency);
+    const v = toBase(t.amount, w.currency);
+    if (t.type === 'expense') { expense += v; byCat[t.category] = (byCat[t.category] || 0) + v; if (!w.reserve) mainExp += v; }
+    else { income += v; if (!w.reserve) mainInc += v; }
+  }
+  const mainW = S.wallets.filter(w => !w.reserve), resW = S.wallets.filter(w => w.reserve);
+  const before = r.from ? ymd(addDays(parseYmd(r.from), -1)) : null;
+  const balBase = (ws, upTo, startOnly) => ws.reduce((a, w) => {
+    if (!rateOf(w.currency)) missing.add(w.currency);
+    return a + toBase(startOnly ? (+w.start || 0) : walletBalance(w, upTo), w.currency);
+  }, 0);
+  const mainStart = r.from ? balBase(mainW, before) : balBase(mainW, null, true);
+  const mainEnd = balBase(mainW, r.to);
+  const mainTransfers = mainEnd - mainStart - mainInc + mainExp;
+  const reserve = resW.map(w => ({ w, bal: walletBalance(w, r.to) }));
+  const resTotal = reserve.reduce((a, x) => a + toBase(x.bal, x.w.currency), 0);
+  return { income, expense, byCat, mainStart, mainEnd, mainInc, mainExp, mainTransfers, reserve, resTotal, missing: [...missing].filter(c => c !== S.baseCurrency) };
+}
+
+/* ---------------- шторки (с кнопкой «Назад» Android) ---------------- */
+const sheetStack = [];
+let pendingBack = 0;
+function openSheet({ title = '', tall = false, onClose } = {}) {
+  const overlay = el('div', { class: 'overlay' });
+  const titleEl = el('div', { class: 'sheet-title' }, title);
+  const head = el('div', { class: 'sheet-head' }, titleEl, el('button', { class: 'icon-btn', 'aria-label': 'Закрыть', onclick: () => api.close() }, '✕'));
+  const body = el('div', { class: 'sheet-body' });
+  const foot = el('div', { class: 'sheet-foot' });
+  const panel = el('div', { class: 'sheet' + (tall ? ' tall' : '') }, head, body, foot);
+  overlay.append(panel);
+  overlay.addEventListener('click', e => { if (e.target === overlay) api.close(); });
+  document.body.append(overlay);
+  const entry = { overlay, onClose, refresh: null, closed: false, pushed: false };
+  sheetStack.push(entry);
+  try { history.pushState({ sheet: sheetStack.length }, ''); entry.pushed = true; } catch (e) {}
+  requestAnimationFrame(() => requestAnimationFrame(() => overlay.classList.add('open')));
+  const api = {
+    body, foot, panel, entry,
+    setTitle: t => { titleEl.textContent = t; },
+    close() {
+      if (entry.closed) return;
+      removeEntry(entry);
+      if (entry.pushed) { pendingBack++; try { history.back(); } catch (e) { pendingBack--; } }
+    },
+  };
+  return api;
+}
+function removeEntry(entry) {
+  if (entry.closed) return;
+  entry.closed = true;
+  const i = sheetStack.indexOf(entry); if (i >= 0) sheetStack.splice(i, 1);
+  entry.overlay.classList.remove('open');
+  setTimeout(() => entry.overlay.remove(), 230);
+  if (document.activeElement) document.activeElement.blur();
+  entry.onClose && entry.onClose();
+}
+window.addEventListener('popstate', () => {
+  if (pendingBack > 0) { pendingBack--; return; }
+  const top = sheetStack[sheetStack.length - 1];
+  if (top) removeEntry(top);
+});
+function confirmBox(text, { ok = 'Да', danger = false } = {}) {
+  return new Promise(res => {
+    let done = false;
+    const sh = openSheet({ title: 'Подтверждение', onClose: () => { if (!done) res(false); } });
+    sh.body.append(el('p', { class: 'confirm-text' }, text));
+    sh.foot.append(
+      el('button', { class: 'btn ghost wide', onclick: () => sh.close() }, 'Отмена'),
+      el('button', { class: 'btn wide ' + (danger ? 'danger' : 'primary'), onclick: () => { done = true; res(true); sh.close(); } }, ok));
+  });
+}
+const lbl = t => el('div', { class: 'lbl' }, t);
+
+async function commit() {
+  renderMain();
+  for (const e of sheetStack) e.refresh && e.refresh();
+  await Store.save(S);
+}
+
+/* ---------------- главный экран ---------------- */
+function renderMain() {
+  const r = periodRange();
+  $('#periodLabel').textContent = r.label;
+  $('#periodBtn').textContent = PERIOD_NAME[UI.period];
+  const nav = UI.period !== 'all' && UI.period !== 'custom';
+  $('#prevP').disabled = !nav; $('#nextP').disabled = !nav;
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('sel', b.dataset.tab === UI.tab));
+  // полоска демо-режима
+  $('#demoBar').replaceChildren(...(demoActive ? [el('div', { class: 'demo-bar' }, el('span', {}, 'Демо-режим: примерные цифры. Ваши записи не затронуты.'), el('button', { onclick: exitDemo }, 'Выйти'))] : []));
+  const st = stats(r);
+  // нижняя плашка: общий баланс, который переносится из месяца в месяц
+  const bar = $('#balBar');
+  bar.textContent = 'Баланс ' + money(st.mainEnd);
+  bar.classList.toggle('neg', st.mainEnd < 0);
+  const parts = [];
+  if (!demoActive && S.tx.length >= 20) {
+    const last = S.settings.lastExport ? new Date(S.settings.lastExport) : null;
+    const days = last ? Math.floor((Date.now() - last) / 864e5) : Infinity;
+    if (days > 30) parts.push(el('div', { class: 'banner' }, el('span', {}, last ? `Копию данных не сохраняли ${days} дн.` : 'Копия данных ещё не сохранялась'), el('button', { onclick: openData }, 'Сохранить')));
+  }
+  if (UI.tab === 'spend') parts.push(...renderSpend(r, st));
+  else if (UI.tab === 'ops') parts.push(...renderOps(r));
+  else parts.push(...renderBalance(r, st));
+  $('#main').replaceChildren(...parts);
+}
+
+// вкладка «Траты»: кольцо и иконки категорий вокруг
+const RING_POS = [[1,1],[1,2],[1,3],[1,4],[2,1],[2,4],[3,1],[3,4],[4,1],[4,4],[5,1],[5,2],[5,3],[5,4]];
+function renderSpend(r, st) {
+  const out = [];
+  out.push(el('div', { class: 'sum-strip' },
+    el('div', { class: 'sum-cell' }, el('small', {}, 'Заработано'), el('b', { style: 'color:var(--inc)' }, money(st.income))),
+    el('div', { class: 'sum-cell' }, el('small', {}, 'Потрачено'), el('b', { style: 'color:var(--exp)' }, money(st.expense)))));
+  const cats = S.categories.filter(c => c.kind === 'expense' && (!c.hidden || st.byCat[c.id]));
+  const items = cats.map(c => ({ c, v: st.byCat[c.id] || 0 })).filter(x => x.v > 0);
+  const grid = el('div', { class: 'ring-grid' });
+  grid.append(el('div', { class: 'ring-donut' }, donut(items, st.income, st.expense)));
+  cats.forEach((c, i) => {
+    let row, col;
+    if (i < RING_POS.length) [row, col] = RING_POS[i];
+    else { const k = i - RING_POS.length; row = 6 + Math.floor(k / 4); col = 1 + k % 4; }
+    const v = st.byCat[c.id] || 0;
+    const pct = st.expense && v ? Math.max(1, Math.round(v / st.expense * 100)) : 0;
+    const btn = el('button', { class: 'ring-cat' + (v ? '' : ' zero'), style: `grid-row:${row};grid-column:${col}`, 'aria-label': c.name },
+      el('span', { class: 'ring-ico', style: `background:${c.color}2e` }, c.emoji),
+      el('span', { class: 'ring-pct' }, pct ? pct + '%' : ''));
+    btn.addEventListener('click', () => openCatDetail(c.id));
+    btn.addEventListener('contextmenu', e => { e.preventDefault(); openCatDetail(c.id); });
+    grid.append(btn);
+  });
+  out.push(grid);
+  if (st.missing.length) out.push(el('div', { class: 'warn' }, `Не задан курс: ${st.missing.join(', ')} — эти суммы не учтены. Меню → Валюты.`));
+  // подробный список под кольцом
+  const list = el('div', { class: 'card' }, el('div', { class: 'card-label' }, 'По категориям'));
+  if (!items.length) list.append(el('div', { class: 'empty' }, 'Расходов за период нет'));
+  items.sort((a, b) => b.v - a.v);
+  const maxV = items.length ? items[0].v : 1;
+  for (const { c, v } of items) {
+    const pct = st.expense ? Math.round(v / st.expense * 100) : 0;
+    list.append(el('button', { class: 'cat-row', onclick: () => openCatDetail(c.id) },
+      el('span', { class: 'cat-ico', style: `background:${c.color}26` }, c.emoji),
+      el('span', { class: 'cr-main' },
+        el('span', { class: 'cr-top' }, el('span', {}, c.name), el('b', {}, money(v))),
+        el('span', { class: 'cr-bar' }, el('i', { style: `width:${Math.max(2, v / maxV * 100)}%;background:${c.color}` }))),
+      el('span', { class: 'cr-pct' }, pct + '%')));
+  }
+  out.push(list);
+  return out;
+}
+
+// окно категории: сколько ушло и на что
+function openCatDetail(catId) {
+  const c = catOf(catId);
+  const sh = openSheet({ title: `${c.emoji} ${c.name}`, tall: true });
+  const draw = () => {
+    const r = periodRange(), st = stats(r);
+    const inR = t => (!r.from || t.date >= r.from) && (!r.to || t.date <= r.to);
+    const ops = S.tx.filter(t => inR(t) && t.category === catId).sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : (b.ts || 0) - (a.ts || 0));
+    const v = st.byCat[catId] || 0;
+    const pct = st.expense ? Math.round(v / st.expense * 100) : 0;
+    const body = [el('div', { class: 'cat-detail-big' }, money(v)),
+      el('div', { class: 'hint', style: 'margin-top:0' }, `${r.label} · ${pct}% всех расходов · записей: ${ops.length}`)];
+    if (ops.length) {
+      const box = el('div', { class: 'day', style: 'margin-top:12px' });
+      for (const t of ops) {
+        const d = parseYmd(t.date);
+        const row = opRow(t);
+        row.querySelector('.op-sub').textContent = [`${d.getDate()} ${MONTHS_G[d.getMonth()]}`, t.note, walletOf(t.wallet).name].filter(Boolean).join(' · ');
+        box.append(row);
+      }
+      body.push(box);
+    } else body.push(el('div', { class: 'empty' }, 'За этот период записей нет'));
+    sh.body.replaceChildren(...body);
+  };
+  sh.entry.refresh = draw; draw();
+  if (c.kind === 'expense') sh.foot.append(el('button', { class: 'btn primary wide', onclick: () => openTxEditor('expense', null, { category: catId }) }, `+ Расход в «${c.name}»`));
+}
+
+// вкладка «Операции»
+function renderOps(r) {
+  const out = [];
+  const inR = t => (!r.from || t.date >= r.from) && (!r.to || t.date <= r.to);
+  const ops = S.tx.filter(t => inR(t)).sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : (b.ts || 0) - (a.ts || 0));
+  if (!ops.length) out.push(el('div', { class: 'empty' }, 'Записей пока нет. Нажмите «−» или «+» внизу.'));
+  const shown = ops.slice(0, UI.opsLimit);
+  const groups = new Map();
+  for (const t of shown) { if (!groups.has(t.date)) groups.set(t.date, []); groups.get(t.date).push(t); }
+  const tY = todayYmd(), yY = ymd(addDays(new Date(), -1));
+  for (const [date, list] of groups) {
+    const d = parseYmd(date);
+    const name = date === tY ? 'Сегодня' : date === yY ? 'Вчера' : `${d.getDate()} ${MONTHS_G[d.getMonth()]}${d.getFullYear() !== new Date().getFullYear() ? ' ' + d.getFullYear() : ''}, ${WD[d.getDay()]}`;
+    let net = 0;
+    for (const t of list) { if (t.type === 'transfer') continue; const v = toBase(t.amount, walletOf(t.wallet).currency); net += t.type === 'income' ? v : -v; }
+    const day = el('div', { class: 'day' }, el('div', { class: 'day-head' }, el('span', {}, name), el('b', { style: `color:${net > 0 ? 'var(--inc)' : net < 0 ? 'var(--exp)' : 'var(--muted)'}` }, net ? signed(net) : '')));
+    for (const t of list) day.append(opRow(t));
+    out.push(day);
+  }
+  if (ops.length > shown.length) out.push(el('button', { class: 'more', onclick: () => { UI.opsLimit += 100; renderMain(); } }, `Показать ещё (${ops.length - shown.length})`));
+  return out;
+}
+
+// вкладка «Баланс»: остаток основной и резерв
+function renderBalance(r, st) {
+  const startLbl = { day: 'С прошлого дня', week: 'С прошлой недели', month: 'С прошлого месяца', q3: 'На начало периода', h6: 'На начало периода', year: 'С прошлого года', custom: 'На начало периода', all: 'Начальный остаток' }[UI.period];
+  const lines = [
+    el('div', { class: 'line' }, el('span', {}, startLbl), el('b', {}, money(st.mainStart))),
+    el('div', { class: 'line' }, el('span', {}, 'Доходы'), el('b', { class: 'inc' }, signed(st.mainInc))),
+    el('div', { class: 'line' }, el('span', {}, 'Расходы'), el('b', { class: 'exp' }, signed(-st.mainExp))),
+  ];
+  if (Math.abs(st.mainTransfers) >= 0.01) lines.push(el('div', { class: 'line' }, el('span', {}, st.mainTransfers < 0 ? 'Отложено в резерв' : 'Взято из резерва'), el('b', {}, signed(st.mainTransfers))));
+  const mainCard = el('div', { class: 'card' },
+    el('div', { class: 'card-label' }, 'Остаток · основной'),
+    el('div', { class: 'big' + (st.mainEnd < 0 ? ' neg' : '') }, money(st.mainEnd)),
+    el('div', { class: 'lines' }, lines),
+    el('p', { class: 'hint', style: 'margin:10px 0 0' }, 'Этот остаток переносится в следующий месяц и показан внизу как «Баланс».'));
+  const resCard = el('div', { class: 'card' },
+    el('div', { class: 'res-head' }, el('div', { class: 'card-label' }, 'Резерв'), el('div', { class: 'res-total' }, (st.reserve.some(x => x.w.currency !== S.baseCurrency) ? '≈ ' : '') + money(st.resTotal))),
+    el('div', { class: 'lines' }, st.reserve.length ? st.reserve.map(({ w, bal }) =>
+      el('div', { class: 'line' }, el('span', {}, `${w.emoji} ${w.name}`),
+        el('b', {}, money(bal, w.currency) + (w.currency !== S.baseCurrency && rateOf(w.currency) ? `  ≈ ${money(toBase(bal, w.currency))}` : '')))) : el('div', { class: 'line' }, el('span', {}, 'Резервных кошельков нет'))),
+    el('div', { class: 'total-line' }, el('span', {}, 'Всего с резервом'), el('b', {}, money(st.mainEnd + st.resTotal))),
+    st.missing.length ? el('div', { class: 'warn' }, `Не задан курс: ${st.missing.join(', ')} — суммы в этой валюте не учтены в итогах. Меню → Валюты.`) : null);
+  return [el('div', { class: 'cards' }, mainCard, resCard),
+    el('div', { class: 'btn-col' }, el('button', { class: 'btn ghost', onclick: () => openTransferEditor() }, '⇄ Отложить в резерв / перевести'))];
+}
+
+function opRow(t) {
+  const w = walletOf(t.wallet);
+  if (t.type === 'transfer') {
+    const to = walletOf(t.toWallet);
+    const sameCur = w.currency === to.currency;
+    return el('button', { class: 'op', onclick: () => openTransferEditor(t) },
+      el('span', { class: 'cat-ico' }, '⇄'),
+      el('span', { class: 'op-main' }, el('div', { class: 'op-name' }, 'Перевод'), el('div', { class: 'op-sub' }, `${w.name} → ${to.name}${t.note ? ' · ' + t.note : ''}`)),
+      el('span', { class: 'op-amt tr' }, money(t.amount, w.currency) + (sameCur ? '' : ` → ${money(t.toAmount, to.currency)}`)));
+  }
+  const c = catOf(t.category);
+  const sub = [t.note, w.name].filter(Boolean).join(' · ');
+  return el('button', { class: 'op', onclick: () => openTxEditor(t.type, t) },
+    el('span', { class: 'cat-ico', style: `background:${c.color}26` }, c.emoji),
+    el('span', { class: 'op-main' }, el('div', { class: 'op-name' }, c.name), el('div', { class: 'op-sub' }, sub)),
+    el('span', { class: 'op-amt' + (t.type === 'income' ? ' inc' : '') }, (t.type === 'income' ? '+' : '−') + money(t.amount, w.currency)));
+}
+function donut(items, inc, exp) {
+  const NS = 'http://www.w3.org/2000/svg', R = 78, C = 2 * Math.PI * R, SW = 24;
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('viewBox', '0 0 200 200'); svg.setAttribute('class', 'donut');
+  const mk = (stroke, dash, off) => {
+    const c = document.createElementNS(NS, 'circle');
+    c.setAttribute('cx', 100); c.setAttribute('cy', 100); c.setAttribute('r', R);
+    c.setAttribute('fill', 'none'); c.setAttribute('stroke', stroke); c.setAttribute('stroke-width', SW);
+    if (dash) { c.setAttribute('stroke-dasharray', dash); c.setAttribute('stroke-dashoffset', off); }
+    c.setAttribute('transform', 'rotate(-90 100 100)');
+    svg.append(c);
+  };
+  mk('#eceeeb');
+  const total = items.reduce((a, x) => a + x.v, 0);
+  let acc = 0; const gap = items.length > 1 ? 1.5 : 0;
+  for (const { c, v } of items) {
+    const len = v / total * C;
+    mk(c.color, `${Math.max(0.1, len - gap)} ${C}`, -acc);
+    acc += len;
+  }
+  return el('div', { class: 'donut-wrap' }, svg,
+    el('div', { class: 'donut-center' },
+      el('div', { class: 'dc-inc' }, money(inc)),
+      el('div', { class: 'dc-exp' }, money(exp)),
+      el('div', { class: 'dc-sub' }, 'доходы / расходы')));
+}
+
+/* ---------------- ввод расхода / дохода ---------------- */
+function dateField(obj) {
+  const inp = el('input', { type: 'date', class: 'date-input', value: obj.date });
+  const c1 = el('button', { type: 'button', class: 'chip' }, 'Сегодня');
+  const c2 = el('button', { type: 'button', class: 'chip' }, 'Вчера');
+  const sync = () => { const t = todayYmd(), y = ymd(addDays(new Date(), -1)); c1.classList.toggle('sel', obj.date === t); c2.classList.toggle('sel', obj.date === y); inp.value = obj.date; };
+  c1.onclick = () => { obj.date = todayYmd(); sync(); };
+  c2.onclick = () => { obj.date = ymd(addDays(new Date(), -1)); sync(); };
+  inp.onchange = () => { if (inp.value) obj.date = inp.value; sync(); };
+  sync();
+  return el('div', { class: 'chips' }, c1, c2, inp);
+}
+function amountField(initial, curSymbol) {
+  const input = el('input', { class: 'amount-input', inputmode: 'decimal', placeholder: '0', autocomplete: 'off', enterkeyhint: 'done', value: initial });
+  const curLbl = el('span', { class: 'amount-cur' }, curSymbol);
+  const box = el('div', { class: 'amount-box' }, input, curLbl);
+  const hint = el('div', { class: 'calc-hint' });
+  const opsRow = el('div', { class: 'ops-row' }, ...['+', '−', '×', '÷'].map(o =>
+    el('button', { class: 'op-btn', type: 'button', onpointerdown: e => e.preventDefault(), onclick: () => { input.value += o; input.dispatchEvent(new Event('input')); input.focus(); } }, o)));
+  let curCode = null;
+  input.addEventListener('input', () => {
+    box.classList.remove('err');
+    const v = parseAmount(input.value);
+    const expr = /[+\-−×÷*/xх]/i.test(input.value.trim());
+    hint.textContent = expr && !isNaN(v) ? '= ' + money(v, curCode) : '';
+  });
+  input.addEventListener('keydown', e => { if (e.key === 'Enter') input.blur(); });
+  return { input, box, hint, opsRow, setCurrency(code) { curCode = code; curLbl.textContent = cur(code).symbol; input.dispatchEvent(new Event('input')); }, value: () => parseAmount(input.value) };
+}
+function walletChips(selectedId, onPick, excludeId) {
+  const row = el('div', { class: 'chips' });
+  const draw = sel => {
+    row.replaceChildren(...visibleWallets(sel).filter(w => w.id !== excludeId).map(w => {
+      const b = el('button', { type: 'button', class: 'chip' + (w.id === sel ? ' sel' : ''), onclick: () => { draw(w.id); onPick(w.id); } }, `${w.emoji} ${w.name}`);
+      return b;
+    }));
+  };
+  draw(selectedId);
+  return { row, draw };
+}
+function openTxEditor(type, tx, preset = {}) {
+  const editing = !!tx;
+  const t = tx ? { ...tx } : { id: uid(), type, amount: 0, wallet: defaultWallet(), category: preset.category || null, date: todayYmd(), note: '', ts: Date.now() };
+  const autoIncome = () => { if (t.type === 'income' && !t.category) { const ic = visibleCats('income'); if (ic.length === 1) t.category = ic[0].id; } };
+  autoIncome();
+  const sh = openSheet({ title: editing ? 'Операция' : '', tall: true });
+  const segBtns = {};
+  const seg = el('div', { class: 'seg' });
+  for (const [k, l] of [['expense', 'Расход'], ['income', 'Доход']]) {
+    const b = el('button', { class: 'seg-btn', type: 'button', onclick: () => { if (t.type === k) return; t.type = k; t.category = null; autoIncome(); syncType(); } }, l);
+    segBtns[k] = b; seg.append(b);
+  }
+  const amt = amountField(editing ? fmtInput(t.amount) : '', cur(walletOf(t.wallet).currency).symbol);
+  amt.setCurrency(walletOf(t.wallet).currency);
+  const catGrid = el('div', { class: 'cat-grid' });
+  const drawCats = () => {
+    catGrid.replaceChildren(...visibleCats(t.type, t.category).map(c => {
+      const b = el('button', { type: 'button', class: 'cat-btn' + (t.category === c.id ? ' sel' : ''), onclick: () => { t.category = c.id; catGrid.classList.remove('err'); catGrid.querySelectorAll('.cat-btn').forEach(x => x.classList.toggle('sel', x === b)); } },
+        el('span', { class: 'cat-ico', style: `background:${c.color}26` }, c.emoji), el('span', { class: 'cat-name' }, c.name));
+      return b;
+    }));
+  };
+  const wc = walletChips(t.wallet, id => { t.wallet = id; amt.setCurrency(walletOf(id).currency); });
+  const note = el('input', { class: 'text-input', placeholder: 'Например: продукты, бензин…', maxlength: 120, value: t.note || '' });
+  sh.body.append(seg, amt.box, amt.opsRow, amt.hint, lbl('Категория'), catGrid, lbl('Кошелёк'), wc.row, lbl('Дата'), dateField(t), lbl('Комментарий'), note);
+  function syncType() {
+    for (const k in segBtns) segBtns[k].classList.toggle('sel', t.type === k);
+    sh.panel.dataset.type = t.type;
+    if (!editing) sh.setTitle(t.type === 'expense' ? 'Новый расход' : 'Новый доход');
+    drawCats();
+  }
+  syncType();
+  if (editing) sh.foot.append(el('button', { class: 'btn danger-ghost', onclick: del }, 'Удалить'));
+  sh.foot.append(el('button', { class: 'btn primary wide', onclick: save }, 'Сохранить'));
+  if (!editing) setTimeout(() => amt.input.focus(), 260);
+
+  async function save() {
+    const v = amt.value();
+    if (!(v > 0)) { amt.box.classList.add('err'); toast('Введите сумму'); return; }
+    if (!t.category) { catGrid.classList.add('err'); toast('Выберите категорию'); return; }
+    t.amount = v; t.note = note.value.trim();
+    if (editing) { const i = S.tx.findIndex(x => x.id === t.id); if (i >= 0) S.tx[i] = t; else S.tx.push(t); }
+    else S.tx.push(t);
+    S.settings.lastWallet = t.wallet;
+    sh.close(); await commit(); toast(editing ? 'Сохранено' : 'Записано');
+  }
+  async function del() {
+    if (await confirmBox('Удалить эту операцию?', { ok: 'Удалить', danger: true })) {
+      S.tx = S.tx.filter(x => x.id !== t.id); sh.close(); await commit(); toast('Удалено');
+    }
+  }
+}
+
+/* ---------------- перевод между кошельками (встроенный конвертер) ---------------- */
+function openTransferEditor(tx) {
+  if (S.wallets.length < 2) { toast('Нужно минимум два кошелька'); return; }
+  const editing = !!tx;
+  const t = tx ? { ...tx } : { id: uid(), type: 'transfer', amount: 0, toAmount: null, wallet: defaultWallet(), toWallet: null, date: todayYmd(), note: '', ts: Date.now() };
+  if (!t.toWallet || t.toWallet === t.wallet) { const o = visibleWallets().find(w => w.id !== t.wallet && w.reserve) || visibleWallets().find(w => w.id !== t.wallet); t.toWallet = o && o.id; }
+  const sh = openSheet({ title: editing ? 'Перевод' : 'Новый перевод', tall: true });
+  let toManual = editing && walletOf(t.wallet).currency !== walletOf(t.toWallet).currency;
+  const amt = amountField(editing ? fmtInput(t.amount) : '', '');
+  const toAmtInput = el('input', { class: 'amount-input', inputmode: 'decimal', placeholder: '0', value: editing && t.toAmount != null ? fmtInput(t.toAmount) : '' });
+  const toCurLbl = el('span', { class: 'amount-cur' });
+  const toBox = el('div', { class: 'amount-box' }, toAmtInput, toCurLbl);
+  const toWrap = el('div', {}, lbl('Будет зачислено'), toBox);
+  const rateHint = el('div', { class: 'rate-hint' });
+  const fromChips = walletChips(t.wallet, id => { t.wallet = id; if (t.toWallet === id) { const o = visibleWallets().find(w => w.id !== id); t.toWallet = o && o.id; toChips.draw(t.toWallet); } toManual = false; sync(); });
+  const toChips = walletChips(t.toWallet, id => { t.toWallet = id; toManual = false; sync(); });
+  toAmtInput.addEventListener('input', () => { toManual = true; toBox.classList.remove('err'); });
+  amt.input.addEventListener('input', () => recalc());
+  function recalc() {
+    const fw = walletOf(t.wallet), tw = walletOf(t.toWallet);
+    if (fw.currency === tw.currency || toManual) return;
+    const v = amt.value(), rf = rateOf(fw.currency), rt = rateOf(tw.currency);
+    toAmtInput.value = (v > 0 && rf && rt) ? fmtInput(v * rf / rt) : '';
+  }
+  function sync() {
+    const fw = walletOf(t.wallet), tw = walletOf(t.toWallet);
+    amt.setCurrency(fw.currency);
+    toCurLbl.textContent = cur(tw.currency).symbol;
+    const diff = fw.currency !== tw.currency;
+    toWrap.style.display = diff ? '' : 'none';
+    if (diff) {
+      const rf = rateOf(fw.currency), rt = rateOf(tw.currency);
+      const nonBase = fw.currency !== S.baseCurrency ? fw.currency : tw.currency;
+      rateHint.textContent = (rf && rt) ? `Курс из настроек: 1 ${cur(nonBase).symbol} = ${nf.format(rateOf(nonBase))} ${cur(S.baseCurrency).symbol}. Сумму зачисления можно поправить вручную.` : `Курс для ${nonBase} не задан — впишите сумму зачисления вручную или задайте курс в меню «Валюты».`;
+    } else rateHint.textContent = '';
+    recalc();
+  }
+  const note = el('input', { class: 'text-input', placeholder: 'Например: отложил на вклад', maxlength: 120, value: t.note || '' });
+  sh.body.append(lbl('Откуда'), fromChips.row, lbl('Куда'), toChips.row, lbl('Сумма'), amt.box, amt.opsRow, amt.hint, toWrap, rateHint, lbl('Дата'), dateField(t), lbl('Комментарий'), note);
+  sync();
+  if (editing) sh.foot.append(el('button', { class: 'btn danger-ghost', onclick: del }, 'Удалить'));
+  sh.foot.append(el('button', { class: 'btn primary wide', onclick: save }, 'Сохранить'));
+  if (!editing) setTimeout(() => amt.input.focus(), 260);
+  async function save() {
+    const v = amt.value();
+    if (!(v > 0)) { amt.box.classList.add('err'); toast('Введите сумму'); return; }
+    if (!t.toWallet || t.toWallet === t.wallet) { toast('Выберите другой кошелёк'); return; }
+    const diff = walletOf(t.wallet).currency !== walletOf(t.toWallet).currency;
+    let to = v;
+    if (diff) { to = parseAmount(toAmtInput.value); if (!(to > 0)) { toBox.classList.add('err'); toast('Введите сумму зачисления'); return; } }
+    t.amount = v; t.toAmount = to; t.note = note.value.trim();
+    if (editing) { const i = S.tx.findIndex(x => x.id === t.id); if (i >= 0) S.tx[i] = t; else S.tx.push(t); } else S.tx.push(t);
+    sh.close(); await commit(); toast('Перевод записан');
+  }
+  async function del() {
+    if (await confirmBox('Удалить этот перевод?', { ok: 'Удалить', danger: true })) { S.tx = S.tx.filter(x => x.id !== t.id); sh.close(); await commit(); toast('Удалено'); }
+  }
+}
+
+/* ---------------- период ---------------- */
+function openPeriod() {
+  const sh = openSheet({ title: 'Период' });
+  const grid = el('div', { class: 'period-grid' });
+  const custom = el('div', { style: 'display:none' });
+  for (const [k, l] of PERIODS) {
+    grid.append(el('button', { class: UI.period === k ? 'sel' : '', onclick: () => {
+      if (k === 'custom') { custom.style.display = ''; grid.querySelectorAll('button').forEach(b => b.classList.toggle('sel', b.textContent === l)); return; }
+      UI.period = k; UI.offset = 0; S.settings.period = k; sh.close(); commit();
+    } }, l));
+  }
+  const c = UI.custom || { from: ymd(new Date(new Date().getFullYear(), new Date().getMonth(), 1)), to: todayYmd() };
+  const f = el('input', { type: 'date', class: 'date-input', value: c.from });
+  const t = el('input', { type: 'date', class: 'date-input', value: c.to });
+  custom.append(lbl('Интервал'), el('div', { class: 'chips' }, el('span', {}, 'с'), f, el('span', {}, 'по'), t),
+    el('div', { class: 'btn-col' }, el('button', { class: 'btn primary', onclick: () => {
+      if (!f.value || !t.value) return toast('Выберите даты');
+      const a = f.value <= t.value ? f.value : t.value, b = f.value <= t.value ? t.value : f.value;
+      UI.custom = { from: a, to: b }; UI.period = 'custom'; UI.offset = 0; sh.close(); renderMain();
+    } }, 'Показать')));
+  if (UI.period === 'custom') custom.style.display = '';
+  sh.body.append(grid, custom);
+}
+
+/* ---------------- меню ---------------- */
+function openMenu() {
+  const sh = openSheet({ title: 'Меню' });
+  const item = (ico, txt, sub, fn) => el('button', { class: 'menu-item', onclick: fn },
+    el('span', { class: 'mi-ico' }, ico), el('span', { class: 'mi-text' }, el('span', {}, txt), el('small', {}, sub)), el('span', { class: 'mi-arrow' }, '›'));
+  sh.body.append(
+    item('👛', 'Кошельки', 'Основной и резерв', openWallets),
+    item('🗂️', 'Категории', 'Добавить, переименовать, скрыть', openCategories),
+    item('💱', 'Валюты и конвертер', 'Курсы вводятся вручную', openCurrencies),
+    item('💾', 'Копия данных', 'Перенос на другой телефон или компьютер', openData),
+    demoActive
+      ? item('🎮', 'Выйти из демо-режима', 'Вернуться к своим записям', () => exitDemo())
+      : item('🎮', 'Демо-режим', 'Показать приложение на примерных цифрах', () => { sh.close(); setTimeout(enterDemo, 50); }),
+    el('div', { class: 'hint', style: 'text-align:center;margin-top:14px' }, `Версия ${APP_VERSION} · данные хранятся только на этом устройстве`));
+}
+
+/* ---------------- кошельки ---------------- */
+function openWallets() {
+  const sh = openSheet({ title: 'Кошельки', tall: true });
+  const draw = () => {
+    const row = w => el('button', { class: 'list-row', onclick: () => openWalletEditor(w) },
+      el('span', { class: 'cat-ico' }, w.emoji),
+      el('span', { class: 'lr-main' }, el('span', {}, w.name + (w.hidden ? ' · скрыт' : '')), el('small', {}, `${w.currency}${+w.start ? ' · начальный остаток ' + money(+w.start, w.currency) : ''}`)),
+      el('span', { class: 'lr-amt' }, money(walletBalance(w, null), w.currency)));
+    sh.body.replaceChildren(
+      lbl('Основные — из них считается остаток месяца'), ...S.wallets.filter(w => !w.reserve).map(row),
+      lbl('Резерв — отдельной строкой, в месяц не смешивается'), ...S.wallets.filter(w => w.reserve).map(row),
+      el('div', { class: 'btn-col' }, el('button', { class: 'btn ghost', onclick: () => openWalletEditor(null) }, '+ Добавить кошелёк')),
+      el('p', { class: 'hint' }, 'Чтобы отложить деньги в резерв, используйте кнопку ⇄ «Перевод» на главном экране.'));
+  };
+  sh.entry.refresh = draw; draw();
+}
+function openWalletEditor(w) {
+  const editing = !!w;
+  const d = w ? { ...w } : { id: uid(), name: '', emoji: '👛', currency: S.baseCurrency, reserve: false, start: 0 };
+  const used = editing && S.tx.some(t => t.wallet === d.id || t.toWallet === d.id);
+  const sh = openSheet({ title: editing ? 'Кошелёк' : 'Новый кошелёк', tall: true });
+  const name = el('input', { class: 'text-input', placeholder: 'Название', maxlength: 40, value: d.name });
+  const curSel = el('select', { class: 'select', style: 'width:100%' }, ...S.currencies.map(c => el('option', { value: c.code }, `${c.code} (${c.symbol})`)));
+  curSel.value = d.currency;
+  if (used) curSel.disabled = true;
+  const start = el('input', { class: 'text-input', inputmode: 'decimal', placeholder: '0', value: fmtInput(+d.start || 0) });
+  const seg = el('div', { class: 'seg' });
+  const segB = [['main', 'Основной'], ['res', 'Резерв']].map(([k, l]) => { const b = el('button', { type: 'button', class: 'seg-btn', onclick: () => { d.reserve = k === 'res'; segSync(); } }, l); b.dataset.k = k; seg.append(b); return b; });
+  const segSync = () => segB.forEach(b => b.classList.toggle('sel', (b.dataset.k === 'res') === !!d.reserve));
+  segSync();
+  const emo = emojiPicker(d.emoji, v => d.emoji = v);
+  const hiddenChk = el('input', { type: 'checkbox' }); hiddenChk.checked = !!d.hidden;
+  sh.body.append(lbl('Название'), name, lbl('Тип'), seg, lbl('Валюта'), curSel, used ? el('p', { class: 'hint' }, 'Валюту нельзя сменить: по кошельку уже есть операции.') : null,
+    lbl('Начальный остаток'), start, el('p', { class: 'hint' }, 'Сколько было в кошельке на момент начала учёта.'), lbl('Значок'), emo,
+    editing ? el('label', { class: 'chips', style: 'margin-top:16px' }, hiddenChk, el('span', {}, 'Скрыть из ввода (баланс продолжит считаться)')) : null);
+  if (editing) sh.foot.append(el('button', { class: 'btn danger-ghost', onclick: del }, 'Удалить'));
+  sh.foot.append(el('button', { class: 'btn primary wide', onclick: save }, 'Сохранить'));
+  async function save() {
+    d.name = name.value.trim(); if (!d.name) { toast('Введите название'); return; }
+    const sv = parseAmount(start.value || '0'); d.start = isNaN(sv) ? 0 : sv;
+    d.currency = curSel.value; d.hidden = hiddenChk.checked || undefined;
+    if (editing) S.wallets[S.wallets.findIndex(x => x.id === d.id)] = d; else S.wallets.push(d);
+    sh.close(); await commit(); toast('Сохранено');
+  }
+  async function del() {
+    if (used) { toast('По кошельку есть операции — его можно только скрыть'); return; }
+    if (S.wallets.length <= 1) { toast('Нужен хотя бы один кошелёк'); return; }
+    if (await confirmBox(`Удалить кошелёк «${d.name}»?`, { ok: 'Удалить', danger: true })) { S.wallets = S.wallets.filter(x => x.id !== d.id); sh.close(); await commit(); }
+  }
+}
+function emojiPicker(sel, onPick) {
+  const g = el('div', { class: 'emoji-grid' });
+  const draw = s => g.replaceChildren(...EMOJIS.map(e => el('button', { type: 'button', class: e === s ? 'sel' : '', onclick: () => { onPick(e); draw(e); } }, e)));
+  draw(sel); return g;
+}
+
+/* ---------------- категории ---------------- */
+function openCategories() {
+  const sh = openSheet({ title: 'Категории', tall: true });
+  let kind = 'expense';
+  const draw = () => {
+    const seg = el('div', { class: 'seg' }, ...[['expense', 'Расходы'], ['income', 'Доходы']].map(([k, l]) => el('button', { class: 'seg-btn' + (kind === k ? ' sel' : ''), onclick: () => { kind = k; draw(); } }, l)));
+    const list = S.categories.filter(c => c.kind === kind).map(c => el('button', { class: 'list-row', onclick: () => openCategoryEditor(c) },
+      el('span', { class: 'cat-ico', style: `background:${c.color}26` }, c.emoji),
+      el('span', { class: 'lr-main' }, el('span', {}, c.name), c.hidden ? el('small', {}, 'скрыта') : null),
+      el('span', { class: 'mi-arrow' }, '›')));
+    sh.body.replaceChildren(seg, el('div', { style: 'height:12px' }), ...list,
+      el('div', { class: 'btn-col' }, el('button', { class: 'btn ghost', onclick: () => openCategoryEditor(null, kind) }, '+ Добавить категорию')));
+  };
+  sh.entry.refresh = draw; draw();
+}
+function openCategoryEditor(c, kind) {
+  const editing = !!c;
+  const usedColors = new Set(S.categories.map(x => x.color));
+  const d = c ? { ...c } : { id: uid(), name: '', emoji: '🎯', color: COLORS.find(x => !usedColors.has(x)) || COLORS[0], kind };
+  const usedCount = editing ? S.tx.filter(t => t.category === d.id).length : 0;
+  const sh = openSheet({ title: editing ? 'Категория' : 'Новая категория', tall: true });
+  const name = el('input', { class: 'text-input', placeholder: 'Название', maxlength: 30, value: d.name });
+  const colors = el('div', { class: 'color-grid' });
+  const drawColors = () => colors.replaceChildren(...COLORS.map(col => el('button', { type: 'button', class: col === d.color ? 'sel' : '', style: `background:${col}`, onclick: () => { d.color = col; drawColors(); } })));
+  drawColors();
+  const hiddenChk = el('input', { type: 'checkbox' }); hiddenChk.checked = !!d.hidden;
+  sh.body.append(lbl('Название'), name, lbl('Значок'), emojiPicker(d.emoji, v => d.emoji = v), lbl('Цвет'), colors,
+    editing ? el('label', { class: 'chips', style: 'margin-top:16px' }, hiddenChk, el('span', {}, 'Скрыть из ввода (старые записи останутся)')) : null,
+    usedCount ? el('p', { class: 'hint' }, `Используется в операциях: ${usedCount}. Удалить нельзя, можно скрыть.`) : null);
+  if (editing && !usedCount) sh.foot.append(el('button', { class: 'btn danger-ghost', onclick: del }, 'Удалить'));
+  sh.foot.append(el('button', { class: 'btn primary wide', onclick: save }, 'Сохранить'));
+  async function save() {
+    d.name = name.value.trim(); if (!d.name) { toast('Введите название'); return; }
+    d.hidden = hiddenChk.checked || undefined;
+    if (editing) S.categories[S.categories.findIndex(x => x.id === d.id)] = d; else S.categories.push(d);
+    sh.close(); await commit(); toast('Сохранено');
+  }
+  async function del() {
+    if (S.categories.filter(x => x.kind === d.kind).length <= 1) { toast('Нужна хотя бы одна категория'); return; }
+    if (await confirmBox(`Удалить категорию «${d.name}»?`, { ok: 'Удалить', danger: true })) { S.categories = S.categories.filter(x => x.id !== d.id); sh.close(); await commit(); }
+  }
+}
+
+/* ---------------- валюты и конвертер ---------------- */
+function openCurrencies() {
+  const sh = openSheet({ title: 'Валюты и конвертер', tall: true });
+  const base = cur(S.baseCurrency);
+  const draw = () => {
+    const rows = S.currencies.filter(c => c.code !== S.baseCurrency).map(c => {
+      const inp = el('input', { class: 'text-input', inputmode: 'decimal', placeholder: 'курс', value: c.rate ? fmtInput(c.rate) : '' });
+      inp.addEventListener('change', async () => { const v = parseAmount(inp.value); c.rate = v > 0 ? v : null; await commit(); toast(c.rate ? 'Курс сохранён' : 'Курс очищен'); });
+      const inUse = S.wallets.some(w => w.currency === c.code);
+      return el('div', { class: 'rate-row' }, el('span', { class: 'rr-l' }, `1 ${c.code} (${c.symbol}) =`), inp, el('span', {}, base.symbol),
+        inUse ? null : el('button', { class: 'x', 'aria-label': 'Убрать', onclick: async () => { if (await confirmBox(`Убрать валюту ${c.code}?`, { ok: 'Убрать', danger: true })) { S.currencies = S.currencies.filter(x => x.code !== c.code); await commit(); } } }, '✕'));
+    });
+    const code = el('input', { class: 'text-input', placeholder: 'Код, напр. GBP', maxlength: 5, style: 'flex:1' });
+    const sym = el('input', { class: 'text-input', placeholder: 'Знак, напр. £', maxlength: 4, style: 'flex:1' });
+    const add = el('button', { class: 'btn ghost', onclick: async () => {
+      const k = code.value.trim().toUpperCase();
+      if (!k) return toast('Введите код валюты');
+      if (S.currencies.some(x => x.code === k)) return toast('Такая валюта уже есть');
+      S.currencies.push({ code: k, symbol: sym.value.trim() || k, rate: null }); await commit();
+    } }, 'Добавить');
+    sh.body.replaceChildren(lbl(`Курсы к ${base.code} — вводите вручную`), ...rows, el('p', { class: 'hint' }, 'Курс в интернете не проверяется. Меняйте его, когда сочтёте нужным.'),
+      lbl('Новая валюта'), el('div', { class: 'chips', style: 'flex-wrap:nowrap' }, code, sym), el('div', { class: 'btn-col' }, add),
+      lbl('Конвертер'), converter());
+  };
+  sh.entry.refresh = draw; draw();
+}
+function converter() {
+  const opts = () => S.currencies.map(c => el('option', { value: c.code }, `${c.code} ${c.symbol}`));
+  const amount = el('input', { class: 'text-input', inputmode: 'decimal', placeholder: 'Сумма', value: '1' });
+  const from = el('select', { class: 'select' }, ...opts());
+  const to = el('select', { class: 'select' }, ...opts());
+  const nonBase = S.currencies.find(c => c.code !== S.baseCurrency);
+  from.value = nonBase ? nonBase.code : S.baseCurrency; to.value = S.baseCurrency;
+  const res = el('div', { class: 'conv-res' });
+  const calc = () => {
+    const v = parseAmount(amount.value), rf = rateOf(from.value), rt = rateOf(to.value);
+    if (isNaN(v)) { res.textContent = '—'; return; }
+    if (!rf || !rt) { res.textContent = 'Курс не задан'; return; }
+    res.textContent = money(v * rf / rt, to.value);
+  };
+  [amount, from, to].forEach(x => x.addEventListener('input', calc));
+  const swap = el('button', { class: 'icon-btn', 'aria-label': 'Поменять', onclick: () => { const a = from.value; from.value = to.value; to.value = a; calc(); } }, '⇅');
+  calc();
+  return el('div', { class: 'conv' }, el('div', { class: 'conv-row' }, amount, from), el('div', { class: 'conv-row' }, swap, el('span', { class: 'hint', style: 'flex:1;margin:0' }, 'в'), to), res);
+}
+
+/* ---------------- копия данных ---------------- */
+function downloadBlob(blob, name) {
+  const a = el('a', { href: URL.createObjectURL(blob), download: name || blob.name || 'finance.json' });
+  document.body.append(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 3000);
+}
+function backupFile() {
+  const payload = { app: 'finance-ed', format: 1, version: APP_VERSION, exportedAt: new Date().toISOString(), data: S };
+  return new File([JSON.stringify(payload, null, 1)], `finance-backup-${todayYmd()}.json`, { type: 'application/json' });
+}
+async function markExported() { S.settings.lastExport = new Date().toISOString(); await commit(); }
+function openData() {
+  const sh = openSheet({ title: 'Копия данных', tall: true });
+  const draw = () => {
+    const last = S.settings.lastExport ? new Date(S.settings.lastExport) : null;
+    const canShare = !!(navigator.canShare && navigator.share);
+    const fileInput = el('input', { type: 'file', accept: '.json,application/json', style: 'display:none' });
+    fileInput.addEventListener('change', () => importFile(fileInput.files[0]));
+    const storeTxt = { idb: 'память телефона (основная) + запасная', ls: 'память браузера', memory: DEMO ? 'демо-режим, не сохраняется' : 'не сохраняется — откройте приложение в Chrome' }[Store.mode];
+    sh.body.replaceChildren(
+      el('div', { class: 'card' },
+        el('div', { class: 'stat' }, el('span', {}, 'Операций'), el('b', {}, String(S.tx.length))),
+        el('div', { class: 'stat' }, el('span', {}, 'Последняя копия'), el('b', {}, last ? `${last.getDate()} ${MONTHS_G[last.getMonth()]} ${last.getFullYear()}` : 'ещё не было')),
+        el('div', { class: 'stat' }, el('span', {}, 'Хранение'), el('b', { style: 'text-align:right;max-width:60%' }, storeTxt)),
+        el('div', { class: 'stat', style: 'border:0' }, el('span', {}, 'Защита от автоочистки'), el('b', {}, Store.persisted ? 'включена' : 'нет'))),
+      el('div', { class: 'btn-col' },
+        el('button', { class: 'btn primary', onclick: async () => { if (demoActive) return toast('Сначала выйдите из демо-режима'); downloadBlob(backupFile()); await markExported(); toast('Файл сохранён в «Загрузки»'); } }, '💾 Сохранить копию в файл'),
+        canShare ? el('button', { class: 'btn ghost', onclick: async () => {
+          if (demoActive) return toast('Сначала выйдите из демо-режима');
+          const f = backupFile();
+          if (!navigator.canShare({ files: [f] })) return toast('Отправка файлов не поддерживается');
+          try { await navigator.share({ files: [f], title: 'Копия финансов' }); await markExported(); } catch (e) {}
+        } }, '📤 Отправить копию (мессенджер, почта)') : null,
+        el('button', { class: 'btn ghost', onclick: () => demoActive ? toast('Сначала выйдите из демо-режима') : fileInput.click() }, '📥 Загрузить копию из файла'),
+        fileInput),
+      el('p', { class: 'hint' }, 'Копия — это один файл .json со всеми записями, кошельками и категориями. На новом телефоне или компьютере откройте приложение и нажмите «Загрузить копию из файла».'));
+  };
+  sh.entry.refresh = draw; draw();
+}
+async function importFile(file) {
+  if (!file) return;
+  let obj;
+  try { obj = JSON.parse(await file.text()); } catch (e) { toast('Файл не читается'); return; }
+  const d = obj && obj.app === 'finance-ed' ? obj.data : null;
+  if (!d || !Array.isArray(d.tx) || !Array.isArray(d.wallets) || !Array.isArray(d.categories)) { toast('Это не копия этого приложения'); return; }
+  const when = obj.exportedAt ? new Date(obj.exportedAt) : null;
+  const ok = await confirmBox(`Заменить текущие данные (${S.tx.length} операций) данными из файла (${d.tx.length} операций${when ? ', копия от ' + when.toLocaleDateString('ru-RU') : ''})?`, { ok: 'Заменить', danger: true });
+  if (!ok) return;
+  S = migrate(d);
+  UI.period = S.settings.period || 'month'; UI.offset = 0; UI.filterCat = null;
+  await commit(); toast('Данные загружены');
+}
+
+/* ---------------- демо-данные ---------------- */
+function seedDemo(s) {
+  let seed = 11; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  const rr = (a, b, step = 10) => Math.round((a + rnd() * (b - a)) / step) * step;
+  s.currencies.find(c => c.code === 'USD').rate = 90;
+  s.currencies.find(c => c.code === 'EUR').rate = 98;
+  s.currencies.find(c => c.code === 'MDL').rate = 5.1;
+  const W = id => s.wallets.find(w => w.id === id);
+  W('w_main').start = 25000; W('w_cash').start = 30000; W('w_dep').start = 250000; W('w_usd').start = 1200;
+  const now = new Date(); let ts = 1;
+  const add = (type, date, amount, category, wallet = 'w_main', note = '') => s.tx.push({ id: uid() + ts, type, date, amount, category, wallet, note, ts: ts++ });
+  for (let k = 3; k >= 0; k--) {
+    const y = now.getFullYear(), mo = now.getMonth() - k, days = new Date(y, mo + 1, 0).getDate();
+    for (let d = 1; d <= days; d++) {
+      const date = new Date(y, mo, d); if (date > now) break; const ds = ymd(date);
+      if (d === 5 || d === 20) add('income', ds, rr(85000, 105000, 1000), 'c_salary');
+      if (d === 1) add('expense', ds, 45000, 'c_home', 'w_main', 'Аренда');
+      if (d === 14) add('expense', ds, rr(8000, 15000, 500), 'c_fun', 'w_main', 'Концерт');
+      if (d === 6) s.tx.push({ id: uid() + ts, type: 'transfer', date: ds, amount: 20000, toAmount: 20000, wallet: 'w_main', toWallet: 'w_dep', note: 'Отложил', ts: ts++ });
+      if (rnd() < .8) add('expense', ds, rr(600, 4200), 'c_food', rnd() < .06 ? 'w_cash' : 'w_main', rnd() < .3 ? 'Продукты' : '');
+      if (rnd() < .25) add('expense', ds, rr(700, 3800), 'c_cafe', 'w_main', rnd() < .4 ? 'Обед' : '');
+      if (rnd() < .12) add('expense', ds, rr(300, 950), 'c_taxi');
+      if (d === 12 || d === 26) add('expense', ds, rr(3500, 6000, 100), 'c_car', 'w_main', 'Бензин');
+      if (d === 10) add('expense', ds, rr(6000, 8000, 100), 'c_bills', 'w_main', 'Коммуналка');
+      if (d === 15) add('expense', ds, 950, 'c_phone');
+      if (d === 8) add('expense', ds, rr(2500, 4500, 100), 'c_pet', 'w_main', 'Корм');
+      if (rnd() < .05) add('expense', ds, rr(2000, 9000, 100), 'c_gift');
+      if (rnd() < .05) add('expense', ds, rr(1500, 6000, 100), 'c_health');
+      if (rnd() < .04) add('expense', ds, rr(2000, 7000, 100), 'c_clothes');
+      if (rnd() < .06) add('expense', ds, rr(800, 3500, 100), 'c_home');
+    }
+  }
+}
+
+/* ---------------- запуск ---------------- */
+function bindSwipe() {
+  let x0 = null, y0 = null;
+  const m = $('#main');
+  m.addEventListener('touchstart', e => { const t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; }, { passive: true });
+  m.addEventListener('touchend', e => {
+    if (x0 == null) return; const t = e.changedTouches[0]; const dx = t.clientX - x0, dy = t.clientY - y0; x0 = null;
+    if (Math.abs(dx) > 70 && Math.abs(dy) < 45 && UI.period !== 'all' && UI.period !== 'custom') { UI.offset += dx < 0 ? 1 : -1; renderMain(); }
+  }, { passive: true });
+}
+async function start() {
+  await Store.init();
+  const saved = await Store.load();
+  S = migrate(saved);
+  UI.period = S.settings.period || 'month';
+  document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => { UI.tab = b.dataset.tab; UI.opsLimit = 60; renderMain(); window.scrollTo(0, 0); });
+  $('#balBar').onclick = () => { UI.tab = 'bal'; renderMain(); window.scrollTo(0, 0); };
+  $('#menuBtn').onclick = openMenu;
+  $('#periodBtn').onclick = openPeriod;
+  $('#prevP').onclick = () => { UI.offset--; renderMain(); };
+  $('#nextP').onclick = () => { UI.offset++; renderMain(); };
+  $('#addExp').onclick = () => openTxEditor('expense');
+  $('#addInc').onclick = () => openTxEditor('income');
+  $('#addTr').onclick = () => openTransferEditor();
+  bindSwipe();
+  if (DEMO) enterDemo(); else renderMain();
+  if (!saved && !DEMO) Store.save(S);
+  // при возвращении в приложение после полуночи — обновить «Сегодня»
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) renderMain(); });
+  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+start();
+</script>
+</body>
+</html>
