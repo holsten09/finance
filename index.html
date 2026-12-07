@@ -253,7 +253,7 @@ main{padding:4px 12px calc(190px + env(safe-area-inset-bottom))}
 <script>
 'use strict';
 const DEMO = false;              // демо-режим: примерные данные, ничего не сохраняется
-const APP_VERSION = '3.0';
+const APP_VERSION = '4.0';
 const STORE_KEY = 'finance-state-v1';
 
 /* ---------------- утилиты ---------------- */
@@ -619,9 +619,6 @@ function renderMain() {
 const RING_POS = [[1,1],[1,2],[1,3],[1,4],[2,1],[2,4],[3,1],[3,4],[4,1],[4,4],[5,1],[5,2],[5,3],[5,4]];
 function renderSpend(r, st) {
   const out = [];
-  out.push(el('div', { class: 'sum-strip' },
-    el('div', { class: 'sum-cell' }, el('small', {}, 'Заработано'), el('b', { style: 'color:var(--inc)' }, money(st.income))),
-    el('div', { class: 'sum-cell' }, el('small', {}, 'Потрачено'), el('b', { style: 'color:var(--exp)' }, money(st.expense)))));
   const cats = S.categories.filter(c => c.kind === 'expense' && (!c.hidden || st.byCat[c.id]));
   const items = cats.map(c => ({ c, v: st.byCat[c.id] || 0 })).filter(x => x.v > 0);
   const grid = el('div', { class: 'ring-grid' });
