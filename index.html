@@ -41,7 +41,7 @@ input,select{font:inherit;color:inherit}
 .period-nav button{width:44px;height:40px;font-size:26px;color:var(--muted);border-radius:12px}
 .period-nav button:disabled{opacity:.2}
 .period-nav button:active{background:#0000000d}
-#periodLabel{font-weight:600;font-size:17px}
+#periodLabel{font-weight:600;font-size:17px;padding:7px 18px;border:1.5px solid #c9d0cc;border-radius:999px;background:#ffffff99}
 
 main{padding:4px 12px calc(340px + env(safe-area-inset-bottom))}
 
@@ -270,7 +270,7 @@ main{padding:4px 12px calc(340px + env(safe-area-inset-bottom))}
 <script>
 'use strict';
 const DEMO = false;              // демо-режим: примерные данные, ничего не сохраняется
-const APP_VERSION = '9.0';
+const APP_VERSION = '10.0';
 const STORE_KEY = 'finance-state-v1';
 
 /* ---------------- утилиты ---------------- */
@@ -654,7 +654,23 @@ function renderSpend(r, st) {
   const ringOrder = items.filter(x => x.inRing && x.v > 0).sort((a, b) => ang(a.pos) - ang(b.pos));
   const segs = ringOrder.concat(items.filter(x => !x.inRing && x.v > 0));
   const total = segs.reduce((a, x) => a + x.v, 0);
-  const start = segs.length ? ang(segs[0].pos) - segs[0].v / total * 180 : 0;
+  // поворот круга подбираем так, чтобы доли стояли как можно ближе к своим иконкам
+  let start = 0;
+  if (segs.length) {
+    let best = Infinity;
+    for (let st0 = 0; st0 < 360; st0 += 2) {
+      let a = st0, cost = 0;
+      for (const x of segs) {
+        const span = x.v / total * 360, ia = x.inRing ? ang(x.pos) : null;
+        if (ia != null) {
+          let d = ((ia - (a + span / 2)) % 360 + 540) % 360 - 180;
+          cost += Math.max(0, Math.abs(d) - span / 2);
+        }
+        a += span;
+      }
+      if (cost < best) { best = cost; start = st0; }
+    }
+  }
   const SV = Math.min(2.3 * CW, 3 * rowH - 20, 240);
   // кольцо
   const svg = document.createElementNS(NS, 'svg');
@@ -686,13 +702,24 @@ function renderSpend(r, st) {
     const px = cx + (Rout + 3) * Math.sin(aRad), py = cy - (Rout + 3) * Math.cos(aRad);
     const [ix, iy] = x.pos, dx = ix - px, dy = iy - py, d = Math.hypot(dx, dy);
     if (d < 40) continue;
-    // линия не должна проходить сквозь круг
     const t = Math.max(0, Math.min(1, ((cx - px) * dx + (cy - py) * dy) / (d * d)));
-    if (Math.hypot(px + dx * t - cx, py + dy * t - cy) < Rout - 1) continue;
-    const k = (d - 31) / d;
-    const ln = document.createElementNS(NS, 'line');
-    ln.setAttribute('x1', px); ln.setAttribute('y1', py); ln.setAttribute('x2', px + dx * k); ln.setAttribute('y2', py + dy * k);
-    ln.setAttribute('stroke', x.c.color); ln.setAttribute('stroke-width', 1.5);
+    const crosses = Math.hypot(px + dx * t - cx, py + dy * t - cy) < Rout - 1;
+    let path;
+    if (!crosses) {
+      const k = (d - 31) / d;
+      path = `M${px} ${py}L${px + dx * k} ${py + dy * k}`;
+    } else {
+      // линия огибает круг снаружи: от доли наружу, по дуге вокруг круга, затем прямо к иконке
+      const Ro = Rout + 9, pt = (a, rr) => [cx + rr * Math.sin(a * Math.PI / 180), cy - rr * Math.cos(a * Math.PI / 180)];
+      let b = ang(x.pos); while (b < aDeg - 180) b += 360; while (b > aDeg + 180) b -= 360;
+      if (Math.abs(b - aDeg) > 70) continue; // слишком длинный обход — линию не рисуем
+      const [p1x, p1y] = pt(aDeg, Ro), [p2x, p2y] = pt(b, Ro);
+      const ex = ix - p2x, ey = iy - p2y, ed = Math.hypot(ex, ey), k = Math.max(0, (ed - 31) / ed);
+      path = `M${px} ${py}L${p1x} ${p1y}A${Ro} ${Ro} 0 0 ${b > aDeg ? 1 : 0} ${p2x} ${p2y}L${p2x + ex * k} ${p2y + ey * k}`;
+    }
+    const ln = document.createElementNS(NS, 'path');
+    ln.setAttribute('d', path); ln.setAttribute('fill', 'none');
+    ln.setAttribute('stroke', x.c.color); ln.setAttribute('stroke-width', 1.5); ln.setAttribute('stroke-linejoin', 'round');
     lines.append(ln);
   }
   const wrap = el('div', { class: 'ring-wrap', style: `width:${W}px;height:${H}px` }, lines,
