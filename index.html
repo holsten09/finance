@@ -96,6 +96,29 @@ main{padding:4px 12px calc(340px + env(safe-area-inset-bottom))}
 .banner span{flex:1}
 .banner button{color:var(--accent);font-weight:600}
 .warn{font-size:13px;color:#a8641c;margin-top:8px}
+/* лимиты */
+.banner.over{background:var(--exp-soft);border-color:#efc3b8;color:#8f2e1a}
+.banner.over button{color:#a8361f}
+.lim-sum{display:grid;gap:8px}
+.lim-big{display:flex;align-items:baseline;gap:6px}
+.lim-big b{font-size:24px;font-weight:700}
+.lim-big span,.lim-row small,.lim-sub{font-size:13px;color:#5a6268}
+.lim-sub{display:flex;justify-content:space-between;gap:8px}
+.lim-bar{height:8px;border-radius:4px;background:#e6e9e7;overflow:hidden}
+.lim-bar i{display:block;height:100%;border-radius:4px}
+.lim-sum .lim-bar{height:10px}
+.lim-group{font-size:13px;font-weight:600;color:#5a6268;margin:14px 4px 8px}
+.lim-row{display:grid;gap:8px;width:100%;text-align:left;background:var(--card);border-radius:14px;padding:12px 16px;margin-bottom:10px;border:2px solid transparent}
+.lim-head{display:flex;align-items:center;gap:10px}
+.lim-dot{width:12px;height:12px;border-radius:50%;flex:none}
+.lim-name{flex:1;font-weight:600}
+.lim-amt{font-size:15px;white-space:nowrap}
+.lim-row.over{background:#fbeeea;border-color:var(--exp)}
+.lim-row.over .lim-amt b,.lim-over{color:#a8361f}
+.lim-over{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600}
+.lim-edit{display:grid;grid-template-columns:40px 1fr 110px;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.lim-edit .text-input{height:44px;text-align:right}
+.lim-edit label{grid-column:2 / 4;display:flex;gap:8px;align-items:center;font-size:14px;color:#5a6268}
 
 /* donut */
 .donut-wrap{position:relative;width:220px;height:220px;margin:4px auto 8px}
@@ -270,7 +293,7 @@ main{padding:4px 12px calc(340px + env(safe-area-inset-bottom))}
 <script>
 'use strict';
 const DEMO = false;              // демо-режим: примерные данные, ничего не сохраняется
-const APP_VERSION = '10.0';
+const APP_VERSION = '10.1';
 const STORE_KEY = 'finance-state-v1';
 
 /* ---------------- утилиты ---------------- */
@@ -371,7 +394,22 @@ function migrate(s) {
   if (!s.currencies.find(c => c.code === s.baseCurrency)) s.currencies.unshift({ code: s.baseCurrency, symbol: s.baseCurrency, rate: 1 });
   s.currencies.find(c => c.code === s.baseCurrency).rate = 1;
   s.tx = s.tx.filter(t => t && t.id && t.date && typeof t.amount === 'number');
+  seedLimits(s);
   return s;
+}
+// один раз проставляем утверждённые лимиты по названиям категорий (потом меняются в «Лимитах»)
+const LIMIT_PRESET = [
+  [['подарки'], 40000, false], [['кафе'], 20000, false], [['еда', 'продукты'], 28000, false],
+  [['дом', 'жильё', 'жилье', 'квартира'], 35000, true], [['здоровье'], 30000, true],
+  [['связь'], 1700, true], [['питомец', 'питомцы'], 5000, true],
+];
+function seedLimits(s) {
+  if (s.settings.limitsSeeded) return;
+  for (const [names, limit, mandatory] of LIMIT_PRESET) {
+    const c = s.categories.find(x => x.kind === 'expense' && names.includes(String(x.name).trim().toLowerCase()));
+    if (c && c.limit == null) { c.limit = limit; if (mandatory) c.mandatory = true; }
+  }
+  s.settings.limitsSeeded = true;
 }
 
 /* ---------------- хранилище (только телефон) ---------------- */
@@ -626,6 +664,11 @@ function renderMain() {
     const days = last ? Math.floor((Date.now() - last) / 864e5) : Infinity;
     if (days > 30) parts.push(el('div', { class: 'banner' }, el('span', {}, last ? `Копию данных не сохраняли ${days} дн.` : 'Копия данных ещё не сохранялась'), el('button', { onclick: openData }, 'Сохранить')));
   }
+  // превышен лимит в текущем месяце — сразу видно на главном экране
+  const over = limitRows(0).filter(x => x.spent > x.c.limit);
+  if (over.length) parts.push(el('div', { class: 'banner over' },
+    el('span', {}, '⚠ Превышен лимит: ' + over.map(x => `${x.c.name} +${money(x.spent - x.c.limit)}`).join(', ')),
+    el('button', { onclick: () => openLimits() }, 'Лимиты')));
   if (UI.tab === 'spend') parts.push(...renderSpend(r, st));
   else if (UI.tab === 'ops') parts.push(...renderOps(r));
   else parts.push(...renderBalance(r, st));
@@ -771,6 +814,81 @@ function openCatDetail(catId) {
   };
   sh.entry.refresh = draw; draw();
   if (c.kind === 'expense') sh.foot.append(el('button', { class: 'btn primary wide', onclick: () => openTxEditor('expense', null, { category: catId }) }, `+ Расход в «${c.name}»`));
+}
+
+/* ---------------- лимиты по категориям (на календарный месяц) ---------------- */
+function monthRange(off) {
+  const now = new Date(), s = new Date(now.getFullYear(), now.getMonth() + off, 1), e = new Date(now.getFullYear(), now.getMonth() + off + 1, 0);
+  return { from: ymd(s), to: ymd(e), label: `${MONTHS[s.getMonth()]} ${s.getFullYear()}`, days: e.getDate() };
+}
+function limitRows(off) {
+  const r = monthRange(off), byCat = stats(r).byCat;
+  return S.categories.filter(c => c.kind === 'expense' && c.limit > 0).map(c => ({ c, spent: byCat[c.id] || 0 }));
+}
+function openLimits() {
+  const sh = openSheet({ title: 'Лимиты', tall: true });
+  let off = 0;
+  const warnIco = () => { const NS = 'http://www.w3.org/2000/svg', s = document.createElementNS(NS, 'svg');
+    s.setAttribute('width', 16); s.setAttribute('height', 16); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true');
+    s.innerHTML = '<path d="M12 3 2 20h20L12 3z M12 10v4 M12 17.5v.01" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>';
+    return s; };
+  const draw = () => {
+    const r = monthRange(off), rows = limitRows(off);
+    const nav = el('div', { class: 'period-nav' },
+      el('button', { class: 'icon-btn', 'aria-label': 'Предыдущий месяц', onclick: () => { off--; draw(); } }, '‹'),
+      el('b', {}, r.label),
+      el('button', { class: 'icon-btn', 'aria-label': 'Следующий месяц', onclick: () => { off++; draw(); } }, '›'));
+    if (!rows.length) {
+      sh.body.replaceChildren(nav, el('div', { class: 'empty' }, 'Лимиты ещё не заданы. Нажмите «Изменить лимиты».'));
+      return;
+    }
+    const total = rows.reduce((a, x) => a + x.c.limit, 0), spent = rows.reduce((a, x) => a + x.spent, 0);
+    const today = new Date(), daysTxt = off === 0 ? `Прошло ${today.getDate()} из ${r.days} дн.` : off < 0 ? 'Месяц завершён' : 'Месяц ещё не начался';
+    const left = total - spent;
+    const summary = el('div', { class: 'card lim-sum' },
+      el('div', { class: 'lim-sub' }, el('span', {}, 'Потрачено из бюджета месяца')),
+      el('div', { class: 'lim-big' }, el('b', { style: spent > total ? 'color:var(--exp)' : '' }, money(spent)), el('span', {}, 'из ' + money(total))),
+      el('div', { class: 'lim-bar' }, el('i', { style: `width:${Math.min(100, spent / total * 100)}%;background:${spent > total ? 'var(--exp)' : 'var(--accent)'}` })),
+      el('div', { class: 'lim-sub' }, el('span', {}, left >= 0 ? 'Осталось ' + money(left) : 'Сверх бюджета ' + money(-left)), el('span', {}, daysTxt)));
+    const row = ({ c, spent }) => {
+      const over = spent > c.limit, p = Math.min(100, spent / c.limit * 100);
+      const sub = over ? el('div', { class: 'lim-over' }, warnIco(), 'Превышение ' + money(spent - c.limit))
+        : el('small', {}, spent === 0 && c.mandatory ? 'Ещё не оплачено' : 'Осталось ' + money(c.limit - spent));
+      return el('button', { class: 'lim-row' + (over ? ' over' : ''), onclick: () => openCatDetail(c.id) },
+        el('div', { class: 'lim-head' }, el('span', { class: 'lim-dot', style: `background:${c.color}` }), el('span', { class: 'lim-name' }, c.name),
+          el('span', { class: 'lim-amt' }, el('b', {}, nf.format(round2(spent))), ' / ' + money(c.limit))),
+        el('div', { class: 'lim-bar' }, el('i', { style: `width:${p}%;background:${over ? 'var(--exp)' : mixHex(c.color, .85, 0)}` })),
+        sub);
+    };
+    const group = (title, list) => list.length ? [el('div', { class: 'lim-group' }, `${title} · ${money(list.reduce((a, x) => a + x.c.limit, 0))}`), ...list.map(row)] : [];
+    sh.body.replaceChildren(nav, summary,
+      ...group('Обязательные', rows.filter(x => x.c.mandatory)),
+      ...group('С лимитом', rows.filter(x => !x.c.mandatory)));
+  };
+  sh.entry.refresh = draw; draw();
+  sh.foot.append(el('button', { class: 'btn primary wide', onclick: openLimitEditor }, 'Изменить лимиты'));
+}
+function openLimitEditor() {
+  const sh = openSheet({ title: 'Изменить лимиты', tall: true });
+  const cats = S.categories.filter(c => c.kind === 'expense' && (!c.hidden || c.limit > 0));
+  const fields = cats.map(c => {
+    const inp = el('input', { class: 'text-input', inputmode: 'decimal', placeholder: 'нет', value: c.limit > 0 ? fmtInput(c.limit) : '' });
+    const chk = el('input', { type: 'checkbox' }); chk.checked = !!c.mandatory;
+    return { c, inp, chk, node: el('div', { class: 'lim-edit' },
+      el('span', { class: 'cat-ico', style: `background:${c.color}26` }, c.emoji), el('span', {}, c.name), inp,
+      el('label', {}, chk, el('span', {}, 'обязательная статья'))) };
+  });
+  sh.body.append(el('p', { class: 'hint', style: 'margin-top:0' }, 'Сумма в месяц. Пустое поле — без лимита. Обязательные статьи показываются отдельным блоком.'), ...fields.map(f => f.node));
+  sh.foot.append(el('button', { class: 'btn primary wide', onclick: save }, 'Сохранить'));
+  async function save() {
+    for (const { c, inp, chk } of fields) {
+      const v = inp.value.trim() ? parseAmount(inp.value) : 0;
+      if (isNaN(v) || v < 0) { toast(`Проверьте сумму: ${c.name}`); return; }
+      if (v > 0) c.limit = v; else delete c.limit;
+      if (chk.checked) c.mandatory = true; else delete c.mandatory;
+    }
+    sh.close(); await commit(); toast('Лимиты сохранены');
+  }
 }
 
 // вкладка «Операции»
@@ -1072,6 +1190,7 @@ function openMenu() {
     el('span', { class: 'mi-ico' }, ico), el('span', { class: 'mi-text' }, el('span', {}, txt), el('small', {}, sub)), el('span', { class: 'mi-arrow' }, '›'));
   sh.body.append(
     item('👛', 'Кошельки', 'Основной и резерв', openWallets),
+    item('🎯', 'Лимиты', 'Бюджет на месяц по категориям', openLimits),
     item('🗂️', 'Категории', 'Добавить, переименовать, скрыть', openCategories),
     item('💱', 'Валюты и конвертер', 'Курсы вводятся вручную', openCurrencies),
     item('💾', 'Копия данных', 'Перенос на другой телефон или компьютер', openData),
